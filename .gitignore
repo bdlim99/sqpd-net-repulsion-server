@@ -1,0 +1,6 @@
+# foler
+.vscode/
+datasets/
+__pycache__/
+train_results/
+test_results/
