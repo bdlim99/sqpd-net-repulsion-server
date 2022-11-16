@@ -1,0 +1,47 @@
+model:
+  arch: motion_gnn
+  dim_object: 12
+  dim_relation_info: 1
+  dim_effect: 256
+  dim_action: 7
+  dim_action_info: 1
+  dim_target: 3
+  dim_object_relational_model: [64, 128]
+  dim_action_relational_model: [64, 128]
+  dim_object_model: [256, 128, 64]
+optimizer:
+  name: 'adam'
+  lr:
+  weight_decay:
+trainer:
+  type: motion_graph
+  n_epochs: 500
+  loss:
+    type: motion_loss
+    weight:
+  metric:
+    type: motion_prediction
+  print_interval: 100
+  val_interval: 1000
+  save_interval: 5000000
+  visualize_interval: 5000000
+  visualize_number: 3
+data:
+  train:
+    loader: motion_graph
+    paths: [datasets/unknown_2d_1, datasets/unknown_2d_2, datasets/unknown_2d_3, datasets/unknown_2d_4]
+    num_objects_global: 4
+    noise_augmentation: True
+    normalization: True
+    batch_size: 4
+    num_workers: 8
+    shuffle: True
+  val:
+    loader: motion_graph
+    paths: [datasets/unknown_2d_1, datasets/unknown_2d_2, datasets/unknown_2d_3, datasets/unknown_2d_4]
+    num_objects_global: 4
+    noise_augmentation: False
+    normalization: True
+    batch_size: 4
+    num_workers: 8
+    shuffle: False

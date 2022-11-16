@@ -1,0 +1,43 @@
+model:
+  path: train_results/motion_prediction_sqpd/20221103-2052
+  checkpoint: model_best_loss.pkl
+repulsion:
+  type: gt_sqpd_net_repulsion
+  voxel_size: 0.005
+  num_gripper_points: 2048
+  repulsion_weight_position: 1.0e+2
+  repulsion_weight_orientation: 2.0e+4
+  interpenetration_eps: -0.005
+optimizer:
+  name: 'adam'
+  lr: 0.001
+trainer:
+  type: motion_sqpd_repulsion
+  n_epochs: 300
+  loss:
+    type: motion_loss
+    weight:
+  metric:
+    type: motion_prediction
+  print_interval: 100
+  val_interval: 2000
+  save_interval: 1000000
+  visualize_interval: 30000
+  visualize_number: 3
+data:
+  train:
+    loader: motion_gt_sqpd
+    paths: [datasets/unknown_2d_1, datasets/unknown_2d_2, datasets/unknown_2d_3, datasets/unknown_2d_4]
+    num_objects_global: 4
+    noise_augmentation: True
+    batch_size: 4
+    num_workers: 8
+    shuffle: True
+  val:
+    loader: motion_gt_sqpd
+    paths: [datasets/unknown_2d_1, datasets/unknown_2d_2, datasets/unknown_2d_3, datasets/unknown_2d_4]
+    num_objects_global: 4
+    noise_augmentation: False
+    batch_size: 4
+    num_workers: 8
+    shuffle: False

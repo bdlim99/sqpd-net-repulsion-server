@@ -1,0 +1,16 @@
+repulsion:
+  path: train_results/motion_prediction_sqpd_repulsion/
+  checkpoint: 
+tester:
+  type: motion_gt_sqpd
+  metric:
+    type: motion_prediction
+data:
+  test:
+    loader: motion_gt_sqpd
+    paths: [D:/데이터셋/SMPNet/unknown_2d_1, D:/데이터셋/SMPNet/unknown_2d_2, D:/데이터셋/SMPNet/unknown_2d_3, D:/데이터셋/SMPNet/unknown_2d_4]
+    num_objects_global: 4
+    noise_augmentation: False
+    batch_size: 4
+    num_workers: 8
+    shuffle: False

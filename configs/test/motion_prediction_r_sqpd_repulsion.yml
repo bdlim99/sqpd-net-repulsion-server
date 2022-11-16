@@ -1,0 +1,27 @@
+model:
+  arch: r_sqpd_net
+  seg_module:
+    path: train_results/segmentation/20220817-1029
+    checkpoint: model_best_loss.pkl
+  recog_module:
+    path: train_results/surround_recognition/20220816-1058
+    checkpoint: model_best_loss.pkl
+repulsion:
+  type: r_sqpd_net_repulsion
+  path: train_results/motion_prediction_sqpd_repulsion/ckpt_position-weight_0_01
+  checkpoint: module_best_position_error.pkl
+tester:
+  type: motion_r_sqpd
+  metric:
+    type: full_flow_error
+    nums_voxels: [128, 128, 48]
+    voxel_size: 0.004
+    workspace: [[0.149, 0.661], [-0.256, 0.256], [0.243, 0.435]]
+data:
+  test:
+    loader: motion_r_sqpd
+    paths: [D:/데이터셋/SMPNet/unknown_2d_1, D:/데이터셋/SMPNet/unknown_2d_2, D:/데이터셋/SMPNet/unknown_2d_3, D:/데이터셋/SMPNet/unknown_2d_4]
+    num_objects_global: 4
+    batch_size: 1
+    num_workers: 8
+    shuffle: False

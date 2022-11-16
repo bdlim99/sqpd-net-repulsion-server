@@ -1,0 +1,56 @@
+model:
+  arch: gt_sqpd_net
+  dim_action: 5
+  dim_sq: 13
+  action:
+    dims_hidden: [64, 128]
+    dim_output: 256
+  ego:
+    dims_hidden: [64, 128]
+    dim_output: 256
+  global_1:
+    dims_hidden: [64, 128]
+    dim_output: 256
+  global_2:
+    dims_hidden: [256, 256]
+    dim_output: 256
+  position:
+    dims_hidden: [256, 128, 64]
+    dim_output: 2
+  orientation:
+    dims_hidden: [256, 128, 64]
+    dim_output: 2
+optimizer:
+  name: 'adam'
+  lr:
+  weight_decay:
+trainer:
+  type: motion_sqpd
+  n_epochs: 500
+  loss:
+    type: motion_loss
+    weight:
+  metric:
+    type: motion_prediction
+  print_interval: 100
+  val_interval: 1000
+  save_interval: 5000000
+  visualize_interval: 5000000
+  visualize_number: 3
+data:
+  train:
+    loader: motion_gt_sqpd
+    paths: [datasets/unknown_2d_1, datasets/unknown_2d_2, datasets/unknown_2d_3, datasets/unknown_2d_4]
+    num_objects_global: 4
+    noise_augmentation: True
+    batch_size: 4
+    num_workers: 8
+    shuffle: True
+  val:
+    loader: motion_gt_sqpd
+    paths: [datasets/unknown_2d_1, datasets/unknown_2d_2, datasets/unknown_2d_3, datasets/unknown_2d_4]
+    num_objects_global: 4
+    noise_augmentation: False
+    batch_size: 4
+    num_workers: 8
+    shuffle: False
