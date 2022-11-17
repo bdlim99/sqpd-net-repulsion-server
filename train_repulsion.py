@@ -63,10 +63,12 @@ def load_config(cfg):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+
     parser.add_argument('--config', type=str)
     parser.add_argument('--device', default=0)
     parser.add_argument('--logdir', default='train_results/')
     parser.add_argument('--run', default=None)
+
     args = parser.parse_args()
 
     cfg = OmegaConf.load(args.config)
