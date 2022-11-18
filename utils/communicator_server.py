@@ -71,6 +71,6 @@ class Listener:
             data += [packet]
 
         data = pickle.loads(b''.join(data), encoding='bytes')
-        data = {key.encode('ascii'): val for key, val in data.items()}
+        data = {key.decode('ascii'): val for key, val in data.items()}
 
         return data
