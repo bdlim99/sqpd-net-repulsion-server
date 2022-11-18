@@ -62,6 +62,7 @@ class Listener:
             self.open_connection()
 
         data = []
+        num_dots = 0
 
         while True:
             packet = self.conn.recv(4096)
@@ -69,6 +70,11 @@ class Listener:
                 break
             
             data += [packet]
+
+            print(f"Recieving dictionary data {'.' * (num_dots % 4) + ' ' * (3 - (num_dots % 4))}", end="\r")
+            num_dots += 1
+
+        print("Dictionary data recieved!" + " " * 4)
 
         data = pickle.loads(b''.join(data), encoding='bytes')
         data = {key.decode('ascii'): val for key, val in data.items()}
