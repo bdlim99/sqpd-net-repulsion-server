@@ -1,7 +1,9 @@
 from dt_apriltags import Detector
+import random
 import cv2
 import numpy as np
 
+from utils.point_clouds import upsample_pointcloud
 from utils.lie_numpy import get_SE3s
 
 
@@ -18,6 +20,13 @@ def generate_dataset(data_path, env, server):
 
         # recieve point cloud
         pc = server.receive_data()
+        
+        # downsample point cloud
+        if len(pc) > 2048:
+           pc = pc[random.sample(range(len(pc)), 2048)]
+        elif len(pc) < 2048:
+            pc = upsample_pointcloud(pc, 2048)
+
         data['pc_down_wo_plane'] = pc
 
         # recieve first camera frame, camera parameters and image
