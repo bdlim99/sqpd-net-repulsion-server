@@ -4,7 +4,7 @@ import os
 
 from data_generation.sim_env import SimEnv
 from utils.communicator_server import Listener
-from data_generation.dataset_generator import generate_dataset
+from data_generation.dataset_generator import DatasetGenerator
 
 
 def main(args):
@@ -19,8 +19,11 @@ def main(args):
     # declare server
     server = Listener(args.ip, args.port)
 
+    # declare dataset generator
+    generator = DatasetGenerator(args.num_objects, data_path, env, server)
+
     # generate dataset
-    generate_dataset(data_path, env, server)
+    generator.generate()
 
 
 if __name__ == '__main__':

@@ -1,6 +1,145 @@
+import pybullet as p
+import numpy as np
+import random
+import time
+
 from .sim import PyBulletSim
+from utils.lie_numpy import eulers_to_matrices, get_SE3s, matrices_to_quats
 
 
 class SimEnv:
     def __init__(self, enable_gui):
         self.sim = PyBulletSim(enable_gui)
+        self.object_ids = []
+
+        self.object_types = {
+            0:  'box',
+            24: 'box',
+            48: 'box',
+        }
+        self.object_sizes = {
+            0:  [0.155, 0.191, 0.047],
+            24: [0.155, 0.191, 0.047],
+            48: [0.155, 0.191, 0.047],
+        }
+        self.Rs_tag2object = [eulers_to_matrices(np.array([np.pi, 0, 0])), eulers_to_matrices(np.array([-np.pi/2, 0, 0])), eulers_to_matrices(np.array([np.pi, np.pi/2, 0]))]
+
+        self.num_directions = 8
+        self.workspace_bounds = np.array([[0.149, 0.661],
+                                          [-0.256, 0.256],
+                                          [0.243, 0.435]])
+        self.num_z = 5
+
+    def place_objects(self, Ts):
+        # remove objects
+        for object_id in self.object_ids:
+            p.removeBody(object_id)
+        self.object_ids = []
+        self.object_info = []
+
+        tag_ids = list(Ts.keys())
+        tag_ids.sort()
+
+        for tag_id in tag_ids:
+            size = self.object_sizes[tag_id]
+
+            R_tag2object = self.Rs_tag2object[tag_id // 24]
+            p_tag2object = np.array([0, 0, size[2 - tag_id // 24] / 2])
+            T_tag2object = get_SE3s(R_tag2object, p_tag2object)
+
+            T = Ts[tag_id] @ T_tag2object
+            position = T[:3, 3]
+            orientation = matrices_to_quats(T[:3, :3])
+
+            if self.object_types[tag_id] == 'box':
+                collision_id = p.createCollisionShape(p.GEOM_BOX, halfExtents=np.array(size)/2)
+                self.object_info += [{'type': 'box', 'size': size}]
+            elif self.object_types[tag_id] == 'cylinder':
+                collision_id = p.createCollisionShape(p.GEOM_CYLINDER, radius=size[0], height=size[2])
+                self.object_info += [{'type': 'cylinder', 'size': size}]
+
+            body_id = p.createMultiBody(0.05, collision_id, -1, position, orientation)
+
+            self.object_ids += [body_id]
+
+        return str(self.object_info)
+
+    def get_po_ors(self):
+        # object positions and orientations
+        po_ors = [p.getBasePositionAndOrientation(object_id) for object_id in self.object_ids]
+
+        positions = np.array([before_po_or[0] for before_po_or in po_ors])
+        orientations = np.array([before_po_or[1] for before_po_or in po_ors])
+
+        return positions, orientations
+
+    def sample_action(self):
+        collision_eps = 5e-4
+
+        for _ in range(50):
+            # choose object
+            object_id = random.choice(self.object_ids)
+
+            # get position
+            position = p.getBasePositionAndOrientation(object_id)[0]
+            position_xy = np.asarray(position[:2])
+            position_z = position[2]
+
+            # choose direction
+            direction_idx = random.choice(range(self.num_directions))
+            direction_angle = (direction_idx / self.num_directions) * (2 * np.pi)
+
+            # choose z coordinate
+            object_height = np.clip((2 * position_z - self.workspace_bounds[2, 0]) - 0.02, self.workspace_bounds[2, 0], 1)
+            z_max_height = np.floor(((object_height - self.workspace_bounds[2, 0]) / (self.workspace_bounds[2, 1] - self.workspace_bounds[2, 0])) * (self.num_z - 1))
+            z = np.random.choice(int(z_max_height) + 1)
+            z_coord = (z / (self.num_z - 1)) * (self.workspace_bounds[2, 1] - 1e-10 - self.workspace_bounds[2, 0]) + self.workspace_bounds[2, 0]
+
+            # get diagonal length and choose initial distance
+            object_info = self.object_info[self.object_ids.index(object_id)]
+            if object_info['type'] == 'box':
+                min_len = np.min(object_info['size'][:2])
+            elif object_info['type'] == 'cylinder':
+                min_len = np.mean(object_info['size'][:2])
+            init_dist = np.ceil(min_len * 100) / 100 + 0.01
+            init_dist -= 0.05 * 5
+
+            # get action xy coordinates
+            push_initial = np.append(position_xy - np.asarray([np.cos(direction_angle), np.sin(direction_angle)]) * init_dist, z_coord)
+            x_coord, y_coord = push_initial[0], push_initial[1]
+
+            # check if pushing point is inside workspace
+            if not (x_coord >= self.workspace_bounds[0, 0] and x_coord < self.workspace_bounds[0, 1] and\
+                    y_coord >= self.workspace_bounds[1, 0] and y_coord < self.workspace_bounds[1, 1] and\
+                    z_coord >= self.workspace_bounds[2, 0] and y_coord < self.workspace_bounds[2, 1]):
+                continue
+
+            # get before-action positions and orientations
+            old_pos = np.array([p.getBasePositionAndOrientation(object_id)[0] for object_id in self.object_ids])
+            old_ors = np.array([p.getBasePositionAndOrientation(object_id)[1] for object_id in self.object_ids])
+
+            # go to initial pose for checking collision
+            ik_solved = self.sim.down_action(position=push_initial, rotation_angle=direction_angle)
+
+            # reset if robot cannot make the configuration
+            if not ik_solved:
+                self.sim.robot_go_home()
+                self._reset_objects(old_pos, old_ors)
+                continue
+
+            # reset if collision is detected
+            time.sleep(1)
+            new_pos = np.array([p.getBasePositionAndOrientation(object_id)[0] for object_id in self.object_ids])
+            position_diff = np.linalg.norm(new_pos - old_pos, axis=1).max()
+            if position_diff > collision_eps:
+                self.sim.up_action(position=push_initial, rotation_angle=direction_angle)
+                self._reset_objects(old_pos, old_ors)
+                continue
+
+            action_coord = np.append(direction_angle, np.asarray(position))
+
+            return action_coord
+
+    def _reset_objects(self, old_pos, old_ors):
+        for idx, object_id in enumerate(self.object_ids):
+            p.resetBasePositionAndOrientation(object_id, old_pos[idx], old_ors[idx])
