@@ -2,6 +2,8 @@ from dt_apriltags import Detector
 import random
 import cv2
 import numpy as np
+import h5py
+import os.path as osp
 
 from utils.point_clouds import upsample_pointcloud
 from utils.lie_numpy import get_SE3s
@@ -11,6 +13,7 @@ class DatasetGenerator:
     def __init__(self, num_objects, data_path, env, server):
         self.server = server
         self.env = env
+        self.data_path = data_path
 
         # declare april tag detector
         self.apriltag_detector = Detector(
@@ -28,31 +31,89 @@ class DatasetGenerator:
             # intialize
             data = {}
 
-            # acquire point cloud
-            pc = self.acquire_pointcloud(pc)
+            # receive point cloud and continue if receive 'False'
+            pc = self.server.receive_data()
+            if pc is False:
+                print("Bad point cloud")
+                continue
+
+            # sample point cloud
+            pc = self.sample_pointcloud(pc)
+            
+            # log up/downsampled point cloud
             data['pc_down_wo_plane'] = pc
 
-            # detect april tags
-            tag_dict_before = self.detect_april_tags()
+            # receive camera frame, camera parameters and image
+            received_data = self.server.receive_data(dict_type=True)
+            T_camera = received_data['camera_frame']
+            camera_params = received_data['camera_params']
+            image = received_data['image']
+            image = cv2.cvtColor(received_data['image'], cv2.COLOR_RGB2GRAY)
 
-            # log tag ids for checking after-action tag detection
+            # detect april tags and continue if number of detected tags doesn't match with predefined number of objects
+            tag_dict_before = self.detect_april_tags(image, camera_params, T_camera)
+            if tag_dict_before is False:
+                continue
+
+            # log object ids for checking after-action tag detection
             tag_ids = list(tag_dict_before.keys())
+            object_ids_before = [tag_id % 24 for tag_id in tag_ids]
 
-            # place objects in simulation and log object information
+            # place objects in before-action poses and log object information
             data['object_info'] = self.env.place_objects(tag_dict_before)
 
             # log before-action object pose
             data['positions_old'], data['orientations_old'] = self.env.get_po_ors()
 
-            # sample action
-            action_coord = self.env.sample_action()
+            # sample action and continue if sampling is failed
+            action_coord = self.generate_action()
+            if action_coord is False:
+                continue
 
-            1 == 1
+            # receive wether action is successful
+            success_action = self.server.receive_data()
+            if not success_action:
+                print("Bad push action")
+                continue
 
-    def acquire_pointcloud(self, pc):
-        # receive point cloud
-        pc = self.server.receive_data()
+            # log action coordinate
+            data['action_coord'] = action_coord
 
+            # receive camera frame, camera parameters and image
+            received_data = self.server.receive_data(dict_type=True)
+            T_camera = received_data['camera_frame']
+            camera_params = received_data['camera_params']
+            image = received_data['image']
+            image = cv2.cvtColor(received_data['image'], cv2.COLOR_RGB2GRAY)
+
+            # detect april tags and continue if number of detected tags doesn't match with predefined number of objects
+            tag_dict_after = self.detect_april_tags(image, camera_params, T_camera)
+            if tag_dict_after is False:
+                continue
+
+            # check wheter after-action object ids match with before-action object ids
+            tag_ids = list(tag_dict_before.keys())
+            object_ids_after = [tag_id % 24 for tag_id in tag_ids]
+            if object_ids_before != object_ids_after:
+                print("Before and after object ids don't match")
+                continue
+
+            # place objects in after-action poses
+            self.env.place_objects(tag_dict_after)
+
+            # log after-action object pose
+            data['positions_new'], data['orientations_new'] = self.env.get_po_ors()
+
+            # save data
+            f = h5py.File(osp.join(self.data_path, f"{data_idx}.hdf5"), 'w')
+            for key, value in data.items():
+                f.create_dataset(key, data=value) if type(value) == str else f.create_dataset(key, data=value, compression='gzip', compression_opts=4)
+            f.close()
+
+            # increase data index
+            data_idx += 1
+
+    def sample_pointcloud(self, pc):
         # downsample point cloud
         if len(pc) > self.num_pc_points:
            pc = pc[random.sample(range(len(pc)), self.num_pc_points)]
@@ -62,14 +123,7 @@ class DatasetGenerator:
 
         return pc
 
-    def detect_april_tags(self):
-        # receive first camera frame, camera parameters and image
-        dict_data = self.server.receive_dict_data()
-        T_camera = dict_data['camera_frame']
-        camera_params = dict_data['camera_params']
-        image = dict_data['image']
-        image = cv2.cvtColor(dict_data['image'], cv2.COLOR_RGB2GRAY)
-
+    def detect_april_tags(self, image, camera_params, T_camera):
         # detect april tags
         tags = self.apriltag_detector.detect(image, estimate_tag_pose=True, camera_params=camera_params, tag_size=0.03)
 
@@ -82,7 +136,27 @@ class DatasetGenerator:
         # construct tag dictionary
         tag_dict_before = {tag.tag_id: T_tag for tag, T_tag in zip(tags, Ts_tag)}
 
-        # check if number of detected tags match predefined number of objects
-        assert len(tag_dict_before) == self.num_objects, f"Number of detected tags {'is ' if len(tag_dict_before) == 1 else 'are ' + str(len(tag_dict_before))}, not {self.num_objects}"
+        # send wether number of detected tags match with predefined number of objects
+        if len(tag_dict_before) != self.num_objects:
+            print(f"Number of detected tags {'is' if len(tag_dict_before) == 1 else 'are' + str(len(tag_dict_before))} {len(tag_dict_before)}, not {self.num_objects}")
+            self.server.send_data(False)
 
-        return tag_dict_before
+            return False
+        else:
+            self.server.send_data(True)
+
+            return tag_dict_before
+
+    def generate_action(self):
+        success_generation, action_coord, jointangles = self.env.sample_action()
+
+        if not success_generation:
+            print("Generating push action is failed")
+            self.server.send_data(False)
+
+            return False
+        else:
+            print("Send push action")
+            self.server.send_data(jointangles.tolist())
+
+            return action_coord

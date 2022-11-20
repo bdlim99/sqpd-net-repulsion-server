@@ -10,7 +10,7 @@ from data_generation.dataset_generator import DatasetGenerator
 def main(args):
     folder_name = f"real_{args.num_objects}"
 
-    data_path = osp.join(args.data_path, folder_name)
+    data_path = osp.join(args.data_path, folder_name, args.split)
     os.makedirs(data_path, exist_ok=True)
 
     # set simulation environment
@@ -31,6 +31,7 @@ if __name__ == '__main__':
 
     parser.add_argument('--enable_gui', action='store_true', help='show PyBullet simulation window')
     parser.add_argument('--data_path', type=str, default='datasets', help="path to data")
+    parser.add_argument('--split', type=str, default='test', help="split among 'train', 'val', and 'test'")
     parser.add_argument('--num_objects', type=int, help="number of objects")
     parser.add_argument('--ip', type=str, help="IP of server")
     parser.add_argument('--port', type=int, help="port of server")

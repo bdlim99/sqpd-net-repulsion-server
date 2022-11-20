@@ -29,6 +29,8 @@ class SimEnv:
                                           [-0.256, 0.256],
                                           [0.243, 0.435]])
         self.num_z = 5
+        self.collision_eps = 5e-4
+        self.z_table_offset = 0.002
 
     def place_objects(self, Ts):
         # remove objects
@@ -74,7 +76,7 @@ class SimEnv:
         return positions, orientations
 
     def sample_action(self):
-        collision_eps = 5e-4
+        success_sampling = False
 
         for _ in range(50):
             # choose object
@@ -87,7 +89,7 @@ class SimEnv:
 
             # choose direction
             direction_idx = random.choice(range(self.num_directions))
-            direction_angle = (direction_idx / self.num_directions) * (2 * np.pi)
+            action_angle = (direction_idx / self.num_directions) * (2 * np.pi)
 
             # choose z coordinate
             object_height = np.clip((2 * position_z - self.workspace_bounds[2, 0]) - 0.02, self.workspace_bounds[2, 0], 1)
@@ -102,24 +104,17 @@ class SimEnv:
             elif object_info['type'] == 'cylinder':
                 min_len = np.mean(object_info['size'][:2])
             init_dist = np.ceil(min_len * 100) / 100 + 0.01
-            init_dist -= 0.05 * 5
+            init_dist += 0.02 * random.randrange(4)
 
             # get action xy coordinates
-            push_initial = np.append(position_xy - np.asarray([np.cos(direction_angle), np.sin(direction_angle)]) * init_dist, z_coord)
-            x_coord, y_coord = push_initial[0], push_initial[1]
-
-            # check if pushing point is inside workspace
-            if not (x_coord >= self.workspace_bounds[0, 0] and x_coord < self.workspace_bounds[0, 1] and\
-                    y_coord >= self.workspace_bounds[1, 0] and y_coord < self.workspace_bounds[1, 1] and\
-                    z_coord >= self.workspace_bounds[2, 0] and y_coord < self.workspace_bounds[2, 1]):
-                continue
+            action_position = np.append(position_xy - np.asarray([np.cos(action_angle), np.sin(action_angle)]) * init_dist, z_coord)
 
             # get before-action positions and orientations
             old_pos = np.array([p.getBasePositionAndOrientation(object_id)[0] for object_id in self.object_ids])
             old_ors = np.array([p.getBasePositionAndOrientation(object_id)[1] for object_id in self.object_ids])
 
             # go to initial pose for checking collision
-            ik_solved = self.sim.down_action(position=push_initial, rotation_angle=direction_angle)
+            ik_solved, jointangle_init_top, jointangle_init = self.sim.down_action(position=action_position, rotation_angle=action_angle)
 
             # reset if robot cannot make the configuration
             if not ik_solved:
@@ -131,14 +126,32 @@ class SimEnv:
             time.sleep(1)
             new_pos = np.array([p.getBasePositionAndOrientation(object_id)[0] for object_id in self.object_ids])
             position_diff = np.linalg.norm(new_pos - old_pos, axis=1).max()
-            if position_diff > collision_eps:
-                self.sim.up_action(position=push_initial, rotation_angle=direction_angle)
+            if position_diff > self.collision_eps:
+                self.sim.up_action(position=action_position, rotation_angle=action_angle)
+                self._reset_objects(old_pos, old_ors)
+                continue
+            
+            # adjust action coordinates for real world
+            action_coord = np.append(action_angle, np.asarray(action_position))
+            action_coord[3] += self.z_table_offset
+
+            # execute push action and go back to home
+            ik_solved, jointangles_target, jointangle_target_top = self.sim.push_action_for_real_world(position=action_coord[1:], rotation_angle=action_coord[0])
+            self.sim.robot_go_home()
+
+            # reset if robot cannot make the configuration
+            if not ik_solved:
                 self._reset_objects(old_pos, old_ors)
                 continue
 
-            action_coord = np.append(direction_angle, np.asarray(position))
+            jointangle_init_top = np.expand_dims(jointangle_init_top, axis=0)
+            jointangle_init = np.expand_dims(jointangle_init, axis=0)
+            jointangle_target_top = np.expand_dims(jointangle_target_top, axis=0)
+            jointangles = np.concatenate([jointangle_init_top, jointangle_init, jointangles_target, jointangle_target_top], axis=0)
 
-            return action_coord
+            return True, action_coord, jointangles
+
+        return False, _, _
 
     def _reset_objects(self, old_pos, old_ors):
         for idx, object_id in enumerate(self.object_ids):
