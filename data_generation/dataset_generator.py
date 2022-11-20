@@ -10,7 +10,9 @@ from utils.lie_numpy import get_SE3s
 
 
 class DatasetGenerator:
-    def __init__(self, num_push, num_objects, server, env, data_path):
+    def __init__(self, rollout_idx, push_idx, num_push, num_objects, server, env, data_path):
+        self.rollout_idx = rollout_idx
+        self.push_idx = push_idx
         self.num_push = num_push
         self.server = server
         self.env = env
@@ -25,11 +27,8 @@ class DatasetGenerator:
         self.num_objects = num_objects
 
     def generate(self):
-        # initialize
-        rollout_idx = 0
-
         while True:
-            for data_idx in range(self.num_push):
+            for push_idx in range(self.push_idx, self.num_push):
                 # intialize
                 data = {}
 
@@ -107,19 +106,19 @@ class DatasetGenerator:
                 data['positions_new'], data['orientations_new'] = self.env.get_po_ors()
 
                 # save data
-                f = h5py.File(osp.join(self.data_path, f"{rollout_idx}_{data_idx}.hdf5"), 'w')
+                f = h5py.File(osp.join(self.data_path, f"{self.rollout_idx}_{push_idx}.hdf5"), 'w')
                 for key, value in data.items():
                     f.create_dataset(key, data=value) if type(value) == str else f.create_dataset(key, data=value, compression='gzip', compression_opts=4)
                 f.close()
 
                 # send wether rollout is finished
-                if data_idx == self.num_push - 1:
+                if push_idx == self.num_push - 1:
                     self.server.send_data(True)
                 else:
                     self.server.send_data(False)
 
             # increase rollout index
-            rollout_idx += 1
+            self.rollout_idx += 1
 
     def sample_pointcloud(self, pc):
         # downsample point cloud
