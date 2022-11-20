@@ -20,7 +20,7 @@ def main(args):
     server = Listener(args.ip, args.port)
 
     # declare dataset generator
-    generator = DatasetGenerator(args.num_objects, data_path, env, server)
+    generator = DatasetGenerator(args.num_push, args.num_objects, server, env, data_path)
 
     # generate dataset
     generator.generate()
@@ -33,6 +33,7 @@ if __name__ == '__main__':
     parser.add_argument('--data_path', type=str, default='datasets', help="path to data")
     parser.add_argument('--split', type=str, default='test', help="split among 'train', 'val', and 'test'")
     parser.add_argument('--num_objects', type=int, help="number of objects")
+    parser.add_argument('--num_push', type=int, default=10, help="number of pushing actions in each sequence")
     parser.add_argument('--ip', type=str, help="IP of server")
     parser.add_argument('--port', type=int, help="port of server")
 

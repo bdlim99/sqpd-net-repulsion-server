@@ -10,7 +10,8 @@ from utils.lie_numpy import get_SE3s
 
 
 class DatasetGenerator:
-    def __init__(self, num_objects, data_path, env, server):
+    def __init__(self, num_push, num_objects, server, env, data_path):
+        self.num_push = num_push
         self.server = server
         self.env = env
         self.data_path = data_path
@@ -25,93 +26,100 @@ class DatasetGenerator:
 
     def generate(self):
         # initialize
-        data_idx = 0
+        rollout_idx = 0
 
         while True:
-            # intialize
-            data = {}
+            for data_idx in range(self.num_push):
+                # intialize
+                data = {}
 
-            # receive point cloud and continue if receive 'False'
-            pc = self.server.receive_data()
-            if pc is False:
-                print("Bad point cloud")
-                continue
+                # receive point cloud and continue if receive 'False'
+                pc = self.server.receive_data()
+                if pc is False:
+                    print("Bad point cloud")
+                    continue
 
-            # sample point cloud
-            pc = self.sample_pointcloud(pc)
-            
-            # log up/downsampled point cloud
-            data['pc_down_wo_plane'] = pc
+                # sample point cloud
+                pc = self.sample_pointcloud(pc)
 
-            # receive camera frame, camera parameters and image
-            received_data = self.server.receive_data(dict_type=True)
-            T_camera = received_data['camera_frame']
-            camera_params = received_data['camera_params']
-            image = received_data['image']
-            image = cv2.cvtColor(received_data['image'], cv2.COLOR_RGB2GRAY)
+                # log up/downsampled point cloud
+                data['pc_down_wo_plane'] = pc
 
-            # detect april tags and continue if number of detected tags doesn't match with predefined number of objects
-            tag_dict_before = self.detect_april_tags(image, camera_params, T_camera)
-            if tag_dict_before is False:
-                continue
+                # receive camera frame, camera parameters and image
+                received_data = self.server.receive_data(dict_type=True)
+                T_camera = received_data['camera_frame']
+                camera_params = received_data['camera_params']
+                image = received_data['image']
+                image = cv2.cvtColor(received_data['image'], cv2.COLOR_RGB2GRAY)
 
-            # log object ids for checking after-action tag detection
-            tag_ids = list(tag_dict_before.keys())
-            object_ids_before = [tag_id % 24 for tag_id in tag_ids]
+                # detect april tags and continue if number of detected tags doesn't match with predefined number of objects
+                tag_dict_before = self.detect_april_tags(image, camera_params, T_camera)
+                if tag_dict_before is False:
+                    continue
 
-            # place objects in before-action poses and log object information
-            data['object_info'] = self.env.place_objects(tag_dict_before)
+                # log object ids for checking after-action tag detection
+                tag_ids = list(tag_dict_before.keys())
+                object_ids_before = [tag_id % 24 for tag_id in tag_ids]
 
-            # log before-action object pose
-            data['positions_old'], data['orientations_old'] = self.env.get_po_ors()
+                # place objects in before-action poses and log object information
+                data['object_info'] = self.env.place_objects(tag_dict_before)
 
-            # sample action and continue if sampling is failed
-            action_coord = self.generate_action()
-            if action_coord is False:
-                continue
+                # log before-action object pose
+                data['positions_old'], data['orientations_old'] = self.env.get_po_ors()
 
-            # receive wether action is successful
-            success_action = self.server.receive_data()
-            if not success_action:
-                print("Bad push action")
-                continue
+                # sample action and continue if sampling is failed
+                action_coord = self.generate_action()
+                if action_coord is False:
+                    continue
 
-            # log action coordinate
-            data['action_coord'] = action_coord
+                # receive wether action is successful
+                success_action = self.server.receive_data()
+                if not success_action:
+                    print("Push action failed")
+                    continue
 
-            # receive camera frame, camera parameters and image
-            received_data = self.server.receive_data(dict_type=True)
-            T_camera = received_data['camera_frame']
-            camera_params = received_data['camera_params']
-            image = received_data['image']
-            image = cv2.cvtColor(received_data['image'], cv2.COLOR_RGB2GRAY)
+                # log action coordinate
+                data['action_coord'] = action_coord
 
-            # detect april tags and continue if number of detected tags doesn't match with predefined number of objects
-            tag_dict_after = self.detect_april_tags(image, camera_params, T_camera)
-            if tag_dict_after is False:
-                continue
+                # receive camera frame, camera parameters and image
+                received_data = self.server.receive_data(dict_type=True)
+                T_camera = received_data['camera_frame']
+                camera_params = received_data['camera_params']
+                image = received_data['image']
+                image = cv2.cvtColor(received_data['image'], cv2.COLOR_RGB2GRAY)
 
-            # check wheter after-action object ids match with before-action object ids
-            tag_ids = list(tag_dict_before.keys())
-            object_ids_after = [tag_id % 24 for tag_id in tag_ids]
-            if object_ids_before != object_ids_after:
-                print("Before and after object ids don't match")
-                continue
+                # detect april tags and continue if number of detected tags doesn't match with predefined number of objects
+                tag_dict_after = self.detect_april_tags(image, camera_params, T_camera)
+                if tag_dict_after is False:
+                    continue
 
-            # place objects in after-action poses
-            self.env.place_objects(tag_dict_after)
+                # check wheter after-action object ids match with before-action object ids
+                tag_ids = list(tag_dict_before.keys())
+                object_ids_after = [tag_id % 24 for tag_id in tag_ids]
+                if object_ids_before != object_ids_after:
+                    print("Before and after object ids don't match")
+                    continue
 
-            # log after-action object pose
-            data['positions_new'], data['orientations_new'] = self.env.get_po_ors()
+                # place objects in after-action poses
+                self.env.place_objects(tag_dict_after)
 
-            # save data
-            f = h5py.File(osp.join(self.data_path, f"{data_idx}.hdf5"), 'w')
-            for key, value in data.items():
-                f.create_dataset(key, data=value) if type(value) == str else f.create_dataset(key, data=value, compression='gzip', compression_opts=4)
-            f.close()
+                # log after-action object pose
+                data['positions_new'], data['orientations_new'] = self.env.get_po_ors()
 
-            # increase data index
-            data_idx += 1
+                # save data
+                f = h5py.File(osp.join(self.data_path, f"{rollout_idx}_{data_idx}.hdf5"), 'w')
+                for key, value in data.items():
+                    f.create_dataset(key, data=value) if type(value) == str else f.create_dataset(key, data=value, compression='gzip', compression_opts=4)
+                f.close()
+
+                # send wether rollout is finished
+                if data_idx == self.num_push - 1:
+                    self.server.send_data(True)
+                else:
+                    self.server.send_data(False)
+
+            # increase rollout index
+            rollout_idx += 1
 
     def sample_pointcloud(self, pc):
         # downsample point cloud
