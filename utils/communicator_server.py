@@ -33,7 +33,7 @@ class Listener:
                 time.sleep(1)
                 continue
 
-    def receive_data(self):
+    def receive_data(self, dict_type=False):
         if not self.is_open:
             self.open_connection()
 
@@ -46,37 +46,29 @@ class Listener:
         data = data[self.payload_size:]
         msg_size = struct.unpack('L', packed_msg_size)[0]
 
-        # Retrieve all data based on message size
+        # retrieve all data based on message size
+        num_dots = 0
         while len(data) < msg_size:
             data.extend(self.conn.recv(4096))
 
+            print(f"Recieving data {'.' * (num_dots % 4) + ' ' * (3 - (num_dots % 4))}", end="\r")
+
+        print("Data recieved!" + " " * 4)
+
         data = data[:msg_size]
 
-        # Extract frame
-        image = pickle.loads(data, encoding='bytes')
-
-        return image
-
-    def receive_dict_data(self):
-        if not self.is_open:
-            self.open_connection()
-
-        data = []
-        num_dots = 0
-
-        while True:
-            packet = self.conn.recv(4096)
-            if not packet:
-                break
-            
-            data += [packet]
-
-            print(f"Recieving dictionary data {'.' * (num_dots % 4) + ' ' * (3 - (num_dots % 4))}", end="\r")
-            num_dots += 1
-
-        print("Dictionary data recieved!" + " " * 4)
-
-        data = pickle.loads(b''.join(data), encoding='bytes')
-        data = {key.decode('ascii'): val for key, val in data.items()}
+        # extract data
+        data = pickle.loads(data, encoding='bytes')
+        if dict_type:
+            data = {key.decode('ascii'): val for key, val in data.items()}
 
         return data
+
+    def send_data(self, data):
+        data = pickle.dumps(data, protocol=2)
+
+        # get message size
+        message_size = struct.pack('L', len(data))
+
+        # send message size and data
+        self.conn.sendall(message_size + data)
