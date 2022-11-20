@@ -50,7 +50,7 @@ class SimEnv:
         self.Rs_tag2object = [eulers_to_matrices(np.array([np.pi, 0, 0])), eulers_to_matrices(np.array([-np.pi/2, 0, 0])), eulers_to_matrices(np.array([np.pi, np.pi/2, 0]))]
 
         self.num_directions = 8
-        self.workspace_bounds = np.array([[0.149, 0.661],
+        self.workspace_bounds = np.array([[0.340, 0.780],
                                           [-0.256, 0.256],
                                           [0.243, 0.435]])
         self.num_z = 5
