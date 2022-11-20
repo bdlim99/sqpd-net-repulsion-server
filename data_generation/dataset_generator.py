@@ -138,7 +138,7 @@ class DatasetGenerator:
 
         # send wether number of detected tags match with predefined number of objects
         if len(tag_dict_before) != self.num_objects:
-            print(f"Number of detected tags {'is' if len(tag_dict_before) == 1 else 'are' + str(len(tag_dict_before))} {len(tag_dict_before)}, not {self.num_objects}")
+            print(f"Number of detected tags {'is' if len(tag_dict_before) == 1 else 'are'} {len(tag_dict_before)}, not {self.num_objects}")
             self.server.send_data(False)
 
             return False
