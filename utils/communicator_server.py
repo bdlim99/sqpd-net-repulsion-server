@@ -47,13 +47,8 @@ class Listener:
         msg_size = struct.unpack('L', packed_msg_size)[0]
 
         # retrieve all data based on message size
-        num_dots = 0
         while len(data) < msg_size:
             data.extend(self.conn.recv(4096))
-
-            print(f"Recieving data {'.' * (num_dots % 4) + ' ' * (3 - (num_dots % 4))}", end="\r")
-
-        print("Data recieved!" + " " * 4)
 
         data = data[:msg_size]
 
