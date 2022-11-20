@@ -16,11 +16,36 @@ class SimEnv:
             0:  'box',
             24: 'box',
             48: 'box',
+            1:  'box',
+            25: 'box',
+            49: 'box',
+            2:  'box',
+            26: 'box',
+            50: 'box',
+            3:  'box',
+            4:  'box',
+            28: 'box',
+            52: 'box',
+            4:  'box',
+            5:  'cylinder',
+            6:  'cylinder',
         }
         self.object_sizes = {
             0:  [0.155, 0.191, 0.047],
             24: [0.155, 0.191, 0.047],
             48: [0.155, 0.191, 0.047],
+            1:  [0.093, 0.160, 0.056],
+            25: [0.093, 0.160, 0.056],
+            49: [0.093, 0.160, 0.056],
+            2:  [0.108, 0.164, 0.051],
+            26: [0.108, 0.164, 0.051],
+            50: [0.108, 0.164, 0.051],
+            3:  [0.061, 0.120, 0.026],
+            4:  [0.060, 0.061, 0.038],
+            28: [0.060, 0.061, 0.038],
+            52: [0.060, 0.061, 0.038],
+            5:  [0.034, 0.061, 0.214],
+            6:  [0.024, 0.024, 0.050],
         }
         self.Rs_tag2object = [eulers_to_matrices(np.array([np.pi, 0, 0])), eulers_to_matrices(np.array([-np.pi/2, 0, 0])), eulers_to_matrices(np.array([np.pi, np.pi/2, 0]))]
 
@@ -30,7 +55,7 @@ class SimEnv:
                                           [0.243, 0.435]])
         self.num_z = 5
         self.collision_eps = 5e-4
-        self.z_table_offset = 0.002
+        self.z_table_offset = 0.02
 
     def place_objects(self, Ts):
         # remove objects
