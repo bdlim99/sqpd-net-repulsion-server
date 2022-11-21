@@ -151,6 +151,12 @@ class DatasetGenerator:
         # detect april tags
         tags = self.apriltag_detector.detect(image, estimate_tag_pose=True, camera_params=camera_params, tag_size=0.03)
 
+        if len(tags) == 0:
+            print("No tag is detected")
+            self.server.send_data(False)
+
+            return False
+
         # get tag poses
         Rs_camera2tag = np.stack([tag.pose_R for tag in tags], axis=0)
         ps_camera2tag = np.concatenate([tag.pose_t for tag in tags], axis=1).T
