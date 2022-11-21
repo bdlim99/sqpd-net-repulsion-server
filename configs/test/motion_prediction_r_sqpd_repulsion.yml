@@ -20,7 +20,7 @@ tester:
 data:
   test:
     loader: motion_r_sqpd
-    paths: [D:/데이터셋/SMPNet/unknown_2d_1, D:/데이터셋/SMPNet/unknown_2d_2, D:/데이터셋/SMPNet/unknown_2d_3, D:/데이터셋/SMPNet/unknown_2d_4]
+    paths: [datasets/unknown_2d_1, datasets/unknown_2d_2, datasets/unknown_2d_3, datasets/unknown_2d_4]
     num_objects_global: 4
     batch_size: 1
     num_workers: 8
