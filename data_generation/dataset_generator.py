@@ -120,7 +120,7 @@ class DatasetGenerator:
                     if self.rollout_idx == self.num_rollout - 1:
                         print("##### GENERATION FINISHED #####")
                         terminate = True
-                        self.server_send_data('generation_finished')
+                        self.server.send_data('generation_finished')
                     else:
                         self.push_idx = 0
                         terminate = False
