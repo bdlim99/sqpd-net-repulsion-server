@@ -72,10 +72,10 @@ class DatasetGenerator:
                 if action_coord is False:
                     continue
 
-                # receive wether action is successful
+                # receive whether action is successful and good
                 success_action = self.server.receive_data()
                 if not success_action:
-                    print("Push action failed")
+                    print("Push action is failed or bad")
                     continue
 
                 # log action coordinate
@@ -160,7 +160,7 @@ class DatasetGenerator:
         # construct tag dictionary
         tag_dict_before = {tag.tag_id: T_tag for tag, T_tag in zip(tags, Ts_tag)}
 
-        # send wether number of detected tags match with predefined number of objects
+        # send whether number of detected tags match with predefined number of objects
         if len(tag_dict_before) != self.num_objects:
             print(f"Number of detected tags {'is' if len(tag_dict_before) == 1 else 'are'} {len(tag_dict_before)}, not {self.num_objects}")
             self.server.send_data(False)
