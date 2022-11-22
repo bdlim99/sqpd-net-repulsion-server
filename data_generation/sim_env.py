@@ -57,14 +57,14 @@ class SimEnv:
         self.collision_eps = 5e-4
         self.z_table_offset = 0.02
 
-    def place_objects(self, Ts):
+    def place_objects(self, Ts_dict):
         # remove objects
         for object_id in self.object_ids:
             p.removeBody(object_id)
         self.object_ids = []
         self.object_info = []
 
-        tag_ids = list(Ts.keys())
+        tag_ids = list(Ts_dict.keys())
         tag_ids.sort()
 
         for tag_id in tag_ids:
@@ -74,7 +74,7 @@ class SimEnv:
             p_tag2object = np.array([0, 0, size[2 - tag_id // 24] / 2])
             T_tag2object = get_SE3s(R_tag2object, p_tag2object)
 
-            T = Ts[tag_id] @ T_tag2object
+            T = Ts_dict[tag_id] @ T_tag2object
             position = T[:3, 3]
             orientation = matrices_to_quats(T[:3, :3])
 
