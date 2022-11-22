@@ -6,7 +6,7 @@ import h5py
 import os.path as osp
 
 from utils.point_clouds import upsample_pointcloud
-from utils.lie_numpy import get_SE3s
+from utils.lie_numpy import get_SE3s, quats_to_matrices
 
 
 class DatasetGenerator:
@@ -66,25 +66,16 @@ class DatasetGenerator:
                     data['object_info'] = self.env.place_objects(tag_dict_before)
 
                     # check whether before-action detected object poses are good
-                    while True:
-                        success_placing = input("Are object poses good? (y/n) ")
-                        self.server.send_data(success_placing)
-                        if success_placing == 'y':
-                            flag_continue = False
-                            flag_break = True
-                            break
-                        elif success_placing == 'n':
-                            flag_break = False
-                            break
-                        elif success_placing == 't':
-                            flag_continue = True
-                            flag_break = True
-                            break
-                        else:
-                            print("Invalid key, press y/n")
-                    
-                    if flag_break:
+                    orientations_before = self.env.get_po_ors()[1]
+                    Rs_before = quats_to_matrices(orientations_before)
+                    success_placing = (np.arccos(np.arccos(np.array([0, 0, 1]) @ Rs_before).min(1)) < 3).any()
+                    if success_placing:
+                        self.server.send_data(True)
+                        flag_continue = False
                         break
+                    else:
+                        print("Detected object poses are bad")
+                        self.server.send_data(False)
 
                 if flag_continue:
                     continue
@@ -132,25 +123,16 @@ class DatasetGenerator:
                     self.env.place_objects(tag_dict_after)
 
                     # check whether before-action detected object poses are good
-                    while True:
-                        success_placing = input("Are object poses good? (y/n) ")
-                        self.server.send_data(success_placing)
-                        if success_placing == 'y':
-                            flag_continue = False
-                            flag_break = True
-                            break
-                        elif success_placing == 'n':
-                            flag_break = False
-                            break
-                        elif success_placing == 't':
-                            flag_continue = True
-                            flag_break = True
-                            break
-                        else:
-                            print("Invalid key, press y/n")
-                    
-                    if flag_break:
+                    orientations_before = self.env.get_po_ors()[1]
+                    Rs_before = quats_to_matrices(orientations_before)
+                    success_placing = (np.arccos(np.arccos(np.array([0, 0, 1]) @ Rs_before).min(1)) < 3).any()
+                    if success_placing:
+                        self.server.send_data(True)
+                        flag_continue = False
                         break
+                    else:
+                        print("Detected object poses are bad")
+                        self.server.send_data(False)
 
                 if flag_continue:
                     continue
