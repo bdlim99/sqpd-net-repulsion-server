@@ -72,14 +72,17 @@ class DatasetGenerator:
                     # check whether before-action detected object poses are good
                     while True:
                         success_placing = input("Are object poses good? (y/n) ")
+                        self.server.send_data(success_placing)
                         if success_placing == 'y':
-                            self.server.send_data(True)
                             flag_continue = False
                             flag_break = True
                             break
                         elif success_placing == 'n':
-                            self.server.send_data(False)
                             flag_break = False
+                            break
+                        elif success_placing == 't':
+                            flag_continue = True
+                            flag_break = True
                             break
                         else:
                             print("Invalid key, press y/n")
@@ -137,14 +140,17 @@ class DatasetGenerator:
                     # check whether before-action detected object poses are good
                     while True:
                         success_placing = input("Are object poses good? (y/n) ")
+                        self.server.send_data(success_placing)
                         if success_placing == 'y':
-                            self.server.send_data(True)
                             flag_continue = False
                             flag_break = True
                             break
                         elif success_placing == 'n':
-                            self.server.send_data(False)
                             flag_break = False
+                            break
+                        elif success_placing == 't':
+                            flag_continue = True
+                            flag_break = True
                             break
                         else:
                             print("Invalid key, press y/n")
