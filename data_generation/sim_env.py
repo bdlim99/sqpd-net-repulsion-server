@@ -170,7 +170,7 @@ class SimEnv:
             jointangle_init_top = np.expand_dims(jointangle_init_top, axis=0)
             jointangle_init = np.expand_dims(jointangle_init, axis=0)
             jointangle_target_top = np.expand_dims(jointangle_target_top, axis=0)
-            jointangles = np.concatenate([jointangle_init_top, jointangle_init, jointangles_target, jointangles_target[-2:-6:-1], jointangle_target_top], axis=0)
+            jointangles = np.concatenate([jointangle_init_top, jointangle_init, jointangles_target, jointangles_target[-4:-5], jointangle_target_top], axis=0)
 
             return True, action_coord, jointangles
 
