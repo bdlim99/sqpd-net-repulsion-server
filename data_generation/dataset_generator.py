@@ -45,17 +45,17 @@ class DatasetGenerator:
                 # log up/downsampled point cloud
                 data['pc_down_wo_plane'] = pc
 
+                # receive camera frame, camera parameters and image
+                received_data = self.server.receive_data(dict_type=True)
+                T_camera = received_data['camera_frame']
+                camera_params = received_data['camera_params']
+                image = received_data['image']
+                image_grayscale = cv2.cvtColor(received_data['image'], cv2.COLOR_RGB2GRAY)
+
+                # log before-action topdown image
+                data['image_before'] = image
+
                 while True:
-                    # receive camera frame, camera parameters and image
-                    received_data = self.server.receive_data(dict_type=True)
-                    T_camera = received_data['camera_frame']
-                    camera_params = received_data['camera_params']
-                    image = received_data['image']
-                    image_grayscale = cv2.cvtColor(received_data['image'], cv2.COLOR_RGB2GRAY)
-
-                    # log before-action topdown image
-                    data['image_before'] = image
-
                     # detect april tags and continue if number of detected tags doesn't match with predefined number of objects
                     tag_dict_before = self.detect_april_tags(image_grayscale, camera_params, T_camera)
                     if tag_dict_before is False:
@@ -107,17 +107,17 @@ class DatasetGenerator:
                 # log action coordinate
                 data['action_coord'] = action_coord
 
+                # receive camera frame, camera parameters and image
+                received_data = self.server.receive_data(dict_type=True)
+                T_camera = received_data['camera_frame']
+                camera_params = received_data['camera_params']
+                image = received_data['image']
+                image_grayscale = cv2.cvtColor(received_data['image'], cv2.COLOR_RGB2GRAY)
+
+                # log after-action topdown image
+                data['image_after'] = image
+
                 while True:
-                    # receive camera frame, camera parameters and image
-                    received_data = self.server.receive_data(dict_type=True)
-                    T_camera = received_data['camera_frame']
-                    camera_params = received_data['camera_params']
-                    image = received_data['image']
-                    image_grayscale = cv2.cvtColor(received_data['image'], cv2.COLOR_RGB2GRAY)
-
-                    # log after-action topdown image
-                    data['image_after'] = image
-
                     # detect april tags and continue if number of detected tags doesn't match with predefined number of objects
                     tag_dict_after = self.detect_april_tags(image_grayscale, camera_params, T_camera)
                     if tag_dict_after is False:
