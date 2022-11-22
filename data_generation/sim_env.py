@@ -95,8 +95,8 @@ class SimEnv:
         # object positions and orientations
         po_ors = [p.getBasePositionAndOrientation(object_id) for object_id in self.object_ids]
 
-        positions = np.array([before_po_or[0] for before_po_or in po_ors])
-        orientations = np.array([before_po_or[1] for before_po_or in po_ors])
+        positions = np.asarray([po_or[0] for po_or in po_ors])
+        orientations = np.asarray([po_or[1] for po_or in po_ors])
 
         return positions, orientations
 
