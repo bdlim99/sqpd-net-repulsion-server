@@ -228,7 +228,6 @@ class DatasetGenerator:
 
             return False
         else:
-            print("Send push action")
             self.server.send_data(jointangles.tolist())
 
             return action_coord
