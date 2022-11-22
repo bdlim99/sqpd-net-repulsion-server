@@ -57,14 +57,10 @@ class DatasetGenerator:
                     data['image_before'] = image
 
                     # detect april tags and continue if number of detected tags doesn't match with predefined number of objects
-                    tag_dict_before = self.detect_april_tags(image_grayscale, camera_params, T_camera)
+                    tag_dict_before, object_ids_before = self.detect_april_tags(image_grayscale, camera_params, T_camera)
                     if tag_dict_before is False:
                         flag_continue = True
                         break
-
-                    # log object ids for checking after-action tag detection
-                    tag_ids = list(tag_dict_before.keys())
-                    object_ids_before = [tag_id % 24 for tag_id in tag_ids]
 
                     # place objects in before-action poses and log object information
                     data['object_info'] = self.env.place_objects(tag_dict_before)
@@ -122,14 +118,12 @@ class DatasetGenerator:
                     data['image_after'] = image
 
                     # detect april tags and continue if number of detected tags doesn't match with predefined number of objects
-                    tag_dict_after = self.detect_april_tags(image_grayscale, camera_params, T_camera)
+                    tag_dict_after, object_ids_after = self.detect_april_tags(image_grayscale, camera_params, T_camera)
                     if tag_dict_after is False:
                         flag_continue = True
                         break
 
                     # check wheter after-action object ids match with before-action object ids
-                    tag_ids = list(tag_dict_before.keys())
-                    object_ids_after = [tag_id % 24 for tag_id in tag_ids]
                     if object_ids_before != object_ids_after:
                         print("Before and after object ids don't match")
                         continue
@@ -203,7 +197,7 @@ class DatasetGenerator:
             print("No tag is detected")
             self.server.send_data(False)
 
-            return False
+            return False, None
 
         # get tag poses
         Rs_camera2tag = np.stack([tag.pose_R for tag in tags], axis=0)
@@ -212,18 +206,20 @@ class DatasetGenerator:
         Ts_tag = T_camera @ Ts_camera2tag
 
         # construct tag dictionary
-        tag_dict_before = {tag.tag_id: T_tag for tag, T_tag in zip(tags, Ts_tag)}
+        tag_dict = {tag.tag_id: T_tag for tag, T_tag in zip(tags, Ts_tag)}
+        tag_ids = list(tag_dict.keys())
+        object_ids = set([tag_id % 24 for tag_id in tag_ids])
 
-        # send whether number of detected tags match with predefined number of objects
-        if len(tag_dict_before) != self.num_objects:
-            print(f"Number of detected tags {'is' if len(tag_dict_before) == 1 else 'are'} {len(tag_dict_before)}, not {self.num_objects}")
+        # send whether number of detected objects match with predefined number of objects
+        if len(object_ids) != self.num_objects:
+            print(f"Number of detected objects {'is' if len(object_ids) == 1 else 'are'} {len(object_ids)}, not {self.num_objects}")
             self.server.send_data(False)
 
-            return False
+            return False, None
         else:
             self.server.send_data(True)
 
-            return tag_dict_before
+            return tag_dict, object_ids
 
     def generate_action(self):
         success_generation, action_coord, jointangles = self.env.sample_action()
