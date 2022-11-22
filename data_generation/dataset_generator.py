@@ -199,15 +199,8 @@ class DatasetGenerator:
 
             return False, None
 
-        # get tag poses
-        Rs_camera2tag = np.stack([tag.pose_R for tag in tags], axis=0)
-        ps_camera2tag = np.concatenate([tag.pose_t for tag in tags], axis=1).T
-        Ts_camera2tag = get_SE3s(Rs_camera2tag, ps_camera2tag)
-        Ts_tag = T_camera @ Ts_camera2tag
-
-        # construct tag dictionary
-        tag_dict = {tag.tag_id: T_tag for tag, T_tag in zip(tags, Ts_tag)}
-        tag_ids = list(tag_dict.keys())
+        # get object ids
+        tag_ids = np.array([tag.tag_id for tag in tags])
         object_ids = set([tag_id % 24 for tag_id in tag_ids])
 
         # send whether number of detected objects match with predefined number of objects
@@ -218,6 +211,28 @@ class DatasetGenerator:
             return False, None
         else:
             self.server.send_data(True)
+
+            # get tag poses
+            Rs_camera2tag = np.stack([tag.pose_R for tag in tags], axis=0)
+            ps_camera2tag = np.concatenate([tag.pose_t for tag in tags], axis=1).T
+            Ts_camera2tag = get_SE3s(Rs_camera2tag, ps_camera2tag)
+            Ts_tag = T_camera @ Ts_camera2tag
+
+            # construct tag dictionary
+            tag_dict = {}
+            for object_id in object_ids:
+                tag_idxs = np.where(tag_ids % 24 == object_id)[0]
+                if len(tag_idxs) == 1:
+                    tag = tags[tag_idxs.item()]
+                    T_tag = Ts_tag[tag_idxs.item()]
+                else:
+                    tags_object = np.array(tags)[tag_idxs].tolist()
+                    Ts_tag_object = Ts_tag[tag_idxs]
+                    tag_decision_margins = np.array([tag.decision_margin for tag in tags_object])
+                    tag_idx = np.argmax(tag_decision_margins)
+                    tag = tags_object[tag_idx]
+                    T_tag = Ts_tag_object[tag_idx]
+                tag_dict[tag.tag_id] = T_tag
 
             return tag_dict, object_ids
 
