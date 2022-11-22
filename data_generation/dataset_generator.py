@@ -45,41 +45,47 @@ class DatasetGenerator:
                 # log up/downsampled point cloud
                 data['pc_down_wo_plane'] = pc
 
-                # receive camera frame, camera parameters and image
-                received_data = self.server.receive_data(dict_type=True)
-                T_camera = received_data['camera_frame']
-                camera_params = received_data['camera_params']
-                image = received_data['image']
-                image_grayscale = cv2.cvtColor(received_data['image'], cv2.COLOR_RGB2GRAY)
-
-                # log before-action topdown image
-                data['image_before'] = image
-
-                # detect april tags and continue if number of detected tags doesn't match with predefined number of objects
-                tag_dict_before = self.detect_april_tags(image_grayscale, camera_params, T_camera)
-                if tag_dict_before is False:
-                    continue
-
-                # log object ids for checking after-action tag detection
-                tag_ids = list(tag_dict_before.keys())
-                object_ids_before = [tag_id % 24 for tag_id in tag_ids]
-
-                # place objects in before-action poses and log object information
-                data['object_info'] = self.env.place_objects(tag_dict_before)
-
-                # check whether before-action detected object poses are good
                 while True:
-                    success_placing = input("Are object poses good? (y/n) ")
-                    if success_placing == 'y':
-                        self.server.send_data(True)
-                        flag_continue = False
-                        break
-                    elif success_placing == 'n':
-                        self.server.send_data(False)
+                    # receive camera frame, camera parameters and image
+                    received_data = self.server.receive_data(dict_type=True)
+                    T_camera = received_data['camera_frame']
+                    camera_params = received_data['camera_params']
+                    image = received_data['image']
+                    image_grayscale = cv2.cvtColor(received_data['image'], cv2.COLOR_RGB2GRAY)
+
+                    # log before-action topdown image
+                    data['image_before'] = image
+
+                    # detect april tags and continue if number of detected tags doesn't match with predefined number of objects
+                    tag_dict_before = self.detect_april_tags(image_grayscale, camera_params, T_camera)
+                    if tag_dict_before is False:
                         flag_continue = True
                         break
-                    else:
-                        print("Invalid key, press y/n")
+
+                    # log object ids for checking after-action tag detection
+                    tag_ids = list(tag_dict_before.keys())
+                    object_ids_before = [tag_id % 24 for tag_id in tag_ids]
+
+                    # place objects in before-action poses and log object information
+                    data['object_info'] = self.env.place_objects(tag_dict_before)
+
+                    # check whether before-action detected object poses are good
+                    while True:
+                        success_placing = input("Are object poses good? (y/n) ")
+                        if success_placing == 'y':
+                            self.server.send_data(True)
+                            flag_continue = False
+                            flag_break = True
+                            break
+                        elif success_placing == 'n':
+                            self.server.send_data(False)
+                            flag_break = False
+                            break
+                        else:
+                            print("Invalid key, press y/n")
+                    
+                    if flag_break:
+                        break
 
                 if flag_continue:
                     continue
@@ -101,44 +107,50 @@ class DatasetGenerator:
                 # log action coordinate
                 data['action_coord'] = action_coord
 
-                # receive camera frame, camera parameters and image
-                received_data = self.server.receive_data(dict_type=True)
-                T_camera = received_data['camera_frame']
-                camera_params = received_data['camera_params']
-                image = received_data['image']
-                image_grayscale = cv2.cvtColor(received_data['image'], cv2.COLOR_RGB2GRAY)
-
-                # log after-action topdown image
-                data['image_after'] = image
-
-                # detect april tags and continue if number of detected tags doesn't match with predefined number of objects
-                tag_dict_after = self.detect_april_tags(image_grayscale, camera_params, T_camera)
-                if tag_dict_after is False:
-                    continue
-
-                # check wheter after-action object ids match with before-action object ids
-                tag_ids = list(tag_dict_before.keys())
-                object_ids_after = [tag_id % 24 for tag_id in tag_ids]
-                if object_ids_before != object_ids_after:
-                    print("Before and after object ids don't match")
-                    continue
-
-                # place objects in after-action poses
-                self.env.place_objects(tag_dict_after)
-
-                # check whether after-action detected object poses are good
                 while True:
-                    success_placing = input("Are object poses good? (y/n) ")
-                    if success_placing == 'y':
-                        self.server.send_data(True)
-                        flag_continue = False
-                        break
-                    elif success_placing == 'n':
-                        self.server.send_data(False)
+                    # receive camera frame, camera parameters and image
+                    received_data = self.server.receive_data(dict_type=True)
+                    T_camera = received_data['camera_frame']
+                    camera_params = received_data['camera_params']
+                    image = received_data['image']
+                    image_grayscale = cv2.cvtColor(received_data['image'], cv2.COLOR_RGB2GRAY)
+
+                    # log after-action topdown image
+                    data['image_after'] = image
+
+                    # detect april tags and continue if number of detected tags doesn't match with predefined number of objects
+                    tag_dict_after = self.detect_april_tags(image_grayscale, camera_params, T_camera)
+                    if tag_dict_after is False:
                         flag_continue = True
                         break
-                    else:
-                        print("Invalid key, press y/n")
+
+                    # check wheter after-action object ids match with before-action object ids
+                    tag_ids = list(tag_dict_before.keys())
+                    object_ids_after = [tag_id % 24 for tag_id in tag_ids]
+                    if object_ids_before != object_ids_after:
+                        print("Before and after object ids don't match")
+                        continue
+
+                    # place objects in after-action poses
+                    self.env.place_objects(tag_dict_after)
+
+                    # check whether before-action detected object poses are good
+                    while True:
+                        success_placing = input("Are object poses good? (y/n) ")
+                        if success_placing == 'y':
+                            self.server.send_data(True)
+                            flag_continue = False
+                            flag_break = True
+                            break
+                        elif success_placing == 'n':
+                            self.server.send_data(False)
+                            flag_break = False
+                            break
+                        else:
+                            print("Invalid key, press y/n")
+                    
+                    if flag_break:
+                        break
 
                 if flag_continue:
                     continue
