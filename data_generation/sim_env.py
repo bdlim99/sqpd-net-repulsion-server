@@ -44,7 +44,7 @@ class SimEnv:
             4:  [0.060, 0.061, 0.038],
             28: [0.060, 0.061, 0.038],
             52: [0.060, 0.061, 0.038],
-            5:  [0.034, 0.061, 0.214],
+            5:  [0.034, 0.034, 0.214],
             6:  [0.024, 0.024, 0.050],
         }
         self.Rs_tag2object = [eulers_to_matrices(np.array([np.pi, 0, 0])), eulers_to_matrices(np.array([-np.pi/2, 0, 0])), eulers_to_matrices(np.array([np.pi, np.pi/2, 0]))]
