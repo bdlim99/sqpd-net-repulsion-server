@@ -67,6 +67,23 @@ class DatasetGenerator:
                 # place objects in before-action poses and log object information
                 data['object_info'] = self.env.place_objects(tag_dict_before)
 
+                # check whether before-action detected object poses are good
+                while True:
+                    success_placing = input("Are object poses good? (y/n) ")
+                    if success_placing == 'y':
+                        self.server.send_data(True)
+                        flag_continue = False
+                        break
+                    elif success_placing == 'n':
+                        self.server.send_data(False)
+                        flag_continue = True
+                        break
+                    else:
+                        print("Invalid key, press y/n")
+
+                if flag_continue:
+                    continue
+
                 # log before-action object pose
                 data['positions_old'], data['orientations_old'] = self.env.get_po_ors()
 
@@ -108,6 +125,23 @@ class DatasetGenerator:
 
                 # place objects in after-action poses
                 self.env.place_objects(tag_dict_after)
+
+                # check whether after-action detected object poses are good
+                while True:
+                    success_placing = input("Are object poses good? (y/n) ")
+                    if success_placing == 'y':
+                        self.server.send_data(True)
+                        flag_continue = False
+                        break
+                    elif success_placing == 'n':
+                        self.server.send_data(False)
+                        flag_continue = True
+                        break
+                    else:
+                        print("Invalid key, press y/n")
+
+                if flag_continue:
+                    continue
 
                 # log after-action object pose
                 data['positions_new'], data['orientations_new'] = self.env.get_po_ors()
