@@ -14,6 +14,7 @@ class MotionGTSQPDDataset(torch.utils.data.Dataset):
 
         self.num_objects_global = cfg.num_objects_global
         self.noise_augmentation = cfg.get('noise_augmentation', True)
+        self.noise_std = cfg.get('noise_std', 0.01)
 
         self.x_list, self.a_list, self.y_list, self.Ts_before_list, self.action_list = self.load_data(split, cfg)
 
@@ -164,9 +165,9 @@ class MotionGTSQPDDataset(torch.utils.data.Dataset):
 
         return x_list, a_list, y_list, Ts_before_list, action_list
 
-    def augment_noise(self, x, std=0.01):
-        x[:, 1:8, 1:] *= np.random.normal(1, std, x[:, 1:8, 1:].shape)
-        x[:, 8:] *= np.random.normal(1, std, x[:, 8:].shape)
+    def augment_noise(self, x):
+        x[:, 1:8, 1:] *= np.random.normal(1, self.noise_std, x[:, 1:8, 1:].shape)
+        x[:, 8:] *= np.random.normal(1, self.noise_std, x[:, 8:].shape)
 
         mask_objects = x[:, 0, 0] == 1
 
