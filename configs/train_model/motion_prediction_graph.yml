@@ -29,7 +29,7 @@ trainer:
 data:
   train:
     loader: motion_graph
-    paths: [datasets/unknown_2d_1, datasets/unknown_2d_2, datasets/unknown_2d_3, datasets/unknown_2d_4]
+    paths: [datasets/unknown_1, datasets/unknown_2, datasets/unknown_3, datasets/unknown_4]
     num_objects_global: 4
     noise_augmentation: True
     normalization: True
@@ -38,7 +38,7 @@ data:
     shuffle: True
   val:
     loader: motion_graph
-    paths: [datasets/unknown_2d_1, datasets/unknown_2d_2, datasets/unknown_2d_3, datasets/unknown_2d_4]
+    paths: [datasets/unknown_1, datasets/unknown_2, datasets/unknown_3, datasets/unknown_4]
     num_objects_global: 4
     noise_augmentation: False
     normalization: True
