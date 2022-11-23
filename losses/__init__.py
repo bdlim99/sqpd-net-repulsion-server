@@ -1,3 +1,4 @@
+from .seg_loss import SegLoss
 from .motion_loss import MotionLoss
 
 
@@ -13,6 +14,7 @@ def get_loss(cfg):
 def _get_loss_instance(name):
     try:
         return {
+            'seg_loss': SegLoss,
             'motion_loss': MotionLoss,
         }[name]
     except:

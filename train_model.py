@@ -49,6 +49,8 @@ def preprocess_config(cfg):
         for cfg_data in cfg.data.values():
             cfg_data.num_classes = cfg.model.num_classes
 
+        cfg.trainer.metric.num_classes = cfg.model.num_classes
+
     return cfg
 
 

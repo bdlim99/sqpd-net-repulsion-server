@@ -17,7 +17,7 @@ optimizer:
   lr: 0.0005
 trainer:
   type: seg
-  n_epoch: 500
+  num_epochs: 1000
   loss:
     type: seg_loss
   clip_grad: 1
@@ -25,9 +25,9 @@ trainer:
     type: seg_acc
   print_interval: 100
   val_interval: 5000
-  save_interval: 100000
-  visualize_number: 3
+  save_interval: 5000000
   visualize_interval: 100000
+  visualize_number: 3
 data:
   train:
     loader: seg
@@ -35,14 +35,14 @@ data:
     num_points: 2048
     noise_augment: True
     noise_scale: 0.001
-    batch_size: 8
-    num_workers: 8
+    batch_size: 2
+    num_workers: 2
     shuffle: True
   val:
     loader: seg
     paths: [datasets/unknown_1, datasets/unknown_2, datasets/unknown_3, datasets/unknown_4]
     num_points: 2048
     noise_augment: False
-    batch_size: 8
-    num_workers: 8
+    batch_size: 2
+    num_workers: 2
     shuffle: False
