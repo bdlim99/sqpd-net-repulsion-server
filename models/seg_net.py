@@ -1,32 +1,30 @@
 import torch
 import torch.nn as nn
 
+from .mlps import PointwiseMLP
+
+
 class SegNet(nn.Module):
     def __init__(self, backbone, cfg):
         super().__init__()
 
         self.backbone = backbone
-        self.num_classes = cfg['num_classes']
+        self.num_classes = cfg.num_classes
 
-        backbone_out_channel = self.backbone.fusion_feature_dim
-        l_hidden = list(cfg["l_hidden"])
-        in_channels = [backbone_out_channel] + l_hidden
-        out_channels = l_hidden + [self.num_classes]
-
-        l_layer = []
-        for in_channel, out_channel in zip(in_channels, out_channels):
-            block = [
-                nn.Conv1d(in_channel, out_channel, kernel_size=1, bias=False),
-                nn.LeakyReLU(0.2),
-            ]
-            l_layer.extend(block)
-        l_layer.append(nn.Softmax(dim=1))
-
-        self.pointwise_mlp = nn.Sequential(*l_layer)
+        self.pointwise_mlp = PointwiseMLP(
+            dim_input = self.backbone.fusion_feature_dim,
+            dims_hidden=cfg.dims_hidden,
+            dim_output = self.num_classes
+        )
+        self.leakyrelu = nn.LeakyReLU(0.2)
+        self.softmax = nn.Softmax(dim=1)
 
     def forward(self, x):
         x = self.backbone.local_global_feature_map(x)
         x = self.pointwise_mlp(x)
+        x = self.leakyrelu(x)
+        x = self.softmax(x)
+
         return x.transpose(1, 2)
 
     def train_step(self, x, y, optimizer, loss_function, clip_grad=None, **kwargs):

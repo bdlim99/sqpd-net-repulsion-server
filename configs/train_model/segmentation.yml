@@ -1,5 +1,5 @@
 model:
-  arch: segnet
+  arch: seg_net
   backbone:
     arch: dgcnn
     use_spatial_transform: False
@@ -10,7 +10,7 @@ model:
     l_hidden_local: [64, 64, 128, 256]
     local_feature_layer: 4
     global_feature_dim: 1024
-  l_hidden: [512, 256, 128]
+  dims_hidden: [512, 256, 128]
   num_classes: 5
 trainer:
   type: seg
