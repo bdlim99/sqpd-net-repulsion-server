@@ -23,17 +23,13 @@ if __name__ == "__main__":
     else:
         cfg.trainer.device = f'cuda:{args.device}'
 
-    lr_list = [0.001, 0.01]
-    weight_decay_list = [1e-6, 1e-5]
-    weight_list = [0.01, 0.001]
+    lr_list = [0.0001, 0.0005, 0.001, 0.005, 0.01]
 
-    for lr, weight_decay, weight in product(lr_list, weight_decay_list, weight_list):
+    for (lr, ) in product(lr_list):
         cfg_search = deepcopy(cfg)
         cfg_search.optimizer.lr = lr
-        cfg_search.optimizer.weight_decay = weight_decay
-        cfg_search.trainer.loss.weight = weight
 
-        run_id = f"lr_{str(lr)}-weight_decay_{weight_decay}-weight_{weight}".replace('.', '_').replace('e-0', 'e-')
+        run_id = f"lr_{str(lr)}".replace('.', '_').replace('e-0', 'e-')
 
         config_name = osp.basename(args.config).split('.')[0]
 
