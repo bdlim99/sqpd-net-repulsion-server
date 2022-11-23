@@ -25,8 +25,8 @@ trainer:
     type: seg_acc
   print_interval: 100
   val_interval: 5000
-  save_interval: 5000000
-  visualize_interval: 100000
+  save_interval: 2000000
+  visualize_interval: 50000
   visualize_number: 3
 data:
   train:
