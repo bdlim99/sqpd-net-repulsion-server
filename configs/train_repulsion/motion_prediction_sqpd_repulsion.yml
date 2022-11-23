@@ -13,7 +13,7 @@ optimizer:
   lr: 0.001
 trainer:
   type: motion_sqpd_repulsion
-  n_epochs: 300
+  num_epochs: 300
   loss:
     type: motion_loss
     weight: 0.01

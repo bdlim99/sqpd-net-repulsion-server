@@ -7,7 +7,7 @@ import numpy as np
 
 from .gt_sqpd_net_dataset import get_SQ_parameters, process_coordinates
 from .seg_dataset import normalize_pointcloud
-from utils.lie_numpy import get_SE3s, quats_to_matrices, exp_so3
+from utils.lie_numpy import get_SE3s, quats_to_matrices
 
 
 class MotionRSQPDDataset(torch.utils.data.Dataset):
@@ -143,37 +143,3 @@ class MotionRSQPDDataset(torch.utils.data.Dataset):
         motions_gt_list = motions_gt_list[:data_idx]
 
         return pc_list, mean_xyz_list, diagonal_len_list, parameters_list, Ts_before_list, action_list, motions_gt_list
-
-    def augment_noise(self, x, std=0.01):
-        x[:, 1:8, 1:] *= np.random.normal(1, std, x[:, 1:8, 1:].shape)
-        x[:, 8:] *= np.random.normal(1, std, x[:, 8:].shape)
-
-        mask_objects = x[:, 0, 0] == 1
-
-        x[mask_objects, 4:8, mask_objects] /= np.linalg.norm(x[mask_objects, 4:8, mask_objects], axis=1, keepdims=True)
-
-        return x
-
-
-def SE3_to_SE2(T):
-    C = np.eye(4)
-
-    # rotation matrix
-    z_axis = T[:3, 2]
-    cross_product = np.cross(z_axis, np.array([0, 0, 1]))
-    sin_theta = np.linalg.norm(cross_product)
-    cos_theta = np.squeeze(np.array([[0, 0, 1]]) @ z_axis)
-
-    if sin_theta < 1e-12:
-        if cos_theta > 0:
-            C[:3, :3] = T[:3, :3]
-        else:
-            C[:3, :3] = -T[:3, [1, 0, 2]]
-    else:
-        screw = cross_product / sin_theta
-        theta = np.arctan2(sin_theta, cos_theta)
-        C[:3, :3] = T[:3, :3] @ exp_so3((np.linalg.inv(T[:3, :3]) @ screw * theta))
-
-    C[:2, 3] = T[:2, 3]
-
-    return C

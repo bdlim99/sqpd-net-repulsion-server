@@ -4,7 +4,7 @@ import open3d as o3d
 
 from .dgcnn import DGCNN
 from .seg_net import SegNet
-from .sqnet import SQNet
+from .sq_net import SQNet
 from .gt_sqpd_net import GTSQPDNet
 from utils.lie_torch import quats_to_matrices_torch, get_SE3s_torch, matrices_to_quats_torch
 from loaders.motion_gnn_dataset import process_coordinates
@@ -253,8 +253,8 @@ def _get_backbone_instance(name):
 def _get_module_instance(name):
     try:
         return {
-            'segnet': SegNet,
-            'sqnet': SQNet,
+            'seg_net': SegNet,
+            'sq_net': SQNet,
             'gt_sqpd_net': GTSQPDNet,
         }[name]
     except:

@@ -45,11 +45,6 @@ def run(cfg, logdir):
 
 
 def load_config(cfg, logdir):
-    # cfg.model = OmegaConf.merge(cfg.model, OmegaConf.load(osp.join(cfg.model.path, config_basename)).model)
-    # cfg.model.pretrained = osp.join(cfg.model.path, cfg.model.checkpoint)
-
-    # del cfg.model.path, cfg.model.checkpoint
-
     # load pretrained config
     config_repulsion_basename = [file for file in os.listdir(cfg.repulsion.path) if file.endswith('.yml')][0]
     config_repulsion_path = osp.join(cfg.repulsion.path, config_repulsion_basename)

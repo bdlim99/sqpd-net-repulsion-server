@@ -26,7 +26,7 @@ optimizer:
   weight_decay:
 trainer:
   type: motion_sqpd
-  n_epochs: 500
+  num_epochs: 500
   loss:
     type: motion_loss
     weight:

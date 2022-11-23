@@ -14,7 +14,7 @@ optimizer:
   lr: 0.0005
 trainer:
   type: motion_graph
-  n_epochs: 2000
+  num_epochs: 2000
   loss:
     type: motion_loss
     weight: 0.01

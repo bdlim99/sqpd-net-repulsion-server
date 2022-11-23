@@ -50,7 +50,7 @@ class SQPDNetRepulsionTrainer:
         best_val_position_error = np.inf
         best_val_orientation_error = np.inf
 
-        for epoch in range(self.cfg.n_epochs):
+        for epoch in range(self.cfg.num_epochs):
             for x_batch, a_batch, y_batch, Ts_before_batch, action_batch in self.train_loader:
                 start_ts = time.time()
 
