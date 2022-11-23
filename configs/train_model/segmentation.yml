@@ -35,14 +35,14 @@ data:
     num_points: 2048
     noise_augment: True
     noise_scale: 0.001
-    batch_size: 2
-    num_workers: 2
+    batch_size: 8
+    num_workers: 8
     shuffle: True
   val:
     loader: seg
     paths: [datasets/unknown_1, datasets/unknown_2, datasets/unknown_3, datasets/unknown_4]
     num_points: 2048
     noise_augment: False
-    batch_size: 2
-    num_workers: 2
+    batch_size: 8
+    num_workers: 8
     shuffle: False
