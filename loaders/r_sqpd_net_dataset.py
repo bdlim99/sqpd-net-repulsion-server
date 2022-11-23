@@ -6,6 +6,7 @@ import h5py
 import numpy as np
 
 from .gt_sqpd_net_dataset import get_SQ_parameters, process_coordinates
+from .seg_dataset import normalize_pointcloud
 from utils.lie_numpy import get_SE3s, quats_to_matrices, exp_so3
 
 
@@ -152,18 +153,6 @@ class MotionRSQPDDataset(torch.utils.data.Dataset):
         x[mask_objects, 4:8, mask_objects] /= np.linalg.norm(x[mask_objects, 4:8, mask_objects], axis=1, keepdims=True)
 
         return x
-
-
-def normalize_pointcloud(pc):
-    mean_xyz = np.mean(pc, axis=1, keepdims=True)
-    max_xyz = np.max(pc, axis=1)
-    min_xyz = np.min(pc, axis=1)
-    diagonal_len = np.linalg.norm(max_xyz - min_xyz)
-
-    pc -= mean_xyz
-    pc /= diagonal_len
-
-    return pc, mean_xyz, diagonal_len
 
 
 def SE3_to_SE2(T):

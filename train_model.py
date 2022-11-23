@@ -24,6 +24,9 @@ def run(cfg, writer):
     torch.backends.cudnn.benchmark = False
     random.seed(seed)
     np.random.seed(seed)
+
+    # preprocessing config
+    cfg = preprocess_config(cfg)
     
     # setup dataloaders
     dataloaders = get_dataloaders(cfg.data)
@@ -39,6 +42,14 @@ def run(cfg, writer):
 
     # train
     trainer.train()
+
+
+def preprocess_config(cfg):
+    if 'num_classes' in cfg.model:
+        for cfg_data in cfg.data.values():
+            cfg_data.num_classes = cfg.model.num_classes
+
+    return cfg
 
 
 if __name__ == '__main__':
