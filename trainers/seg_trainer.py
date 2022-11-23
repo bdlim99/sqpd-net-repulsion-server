@@ -99,8 +99,8 @@ class SegTrainer:
                         print(f"[Validation] Iter [{iter:d}] Best loss {val_loss:.6f} < {best_val_loss:.6f}")
                         self.save_model(epoch, iter, tag='loss')
                         best_val_loss = val_loss
-                    if val_acc < best_val_acc:
-                        print(f"[Validation] Iter [{iter:d}] Best accuracy {val_acc:.4f} < {best_val_acc:.4f}")
+                    if val_acc > best_val_acc:
+                        print(f"[Validation] Iter [{iter:d}] Best accuracy {val_acc:.4f} > {best_val_acc:.4f}")
                         self.save_model(epoch, iter, tag='acc')
                         best_val_acc = val_acc
 
