@@ -4,7 +4,7 @@ repulsion:
 tester:
   type: motion_gt_sqpd
   metric:
-    type: motion_prediction
+    type: motion_error
 data:
   test:
     loader: motion_gt_sqpd

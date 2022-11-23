@@ -1,4 +1,4 @@
-from .motion_prediction_error import MotionPredictionError
+from .motion_error import MotionError
 from .full_flow_error import FullFlowError
 
 
@@ -14,7 +14,7 @@ def get_metric(cfg):
 def _get_metric_instace(name):
     try:
         return {
-            'motion_prediction': MotionPredictionError,
+            'motion_error': MotionError,
             'full_flow_error': FullFlowError,
         }[name]
     except:

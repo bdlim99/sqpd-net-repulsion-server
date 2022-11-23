@@ -18,7 +18,7 @@ trainer:
     type: motion_loss
     weight:
   metric:
-    type: motion_prediction
+    type: motion_error
   print_interval: 100
   val_interval: 2000
   save_interval: 1000000

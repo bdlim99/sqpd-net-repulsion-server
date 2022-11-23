@@ -1,4 +1,4 @@
-from .motion_prediction_loss import MotionPredictionLoss
+from .motion_loss import MotionLoss
 
 
 def get_loss(cfg):
@@ -13,7 +13,7 @@ def get_loss(cfg):
 def _get_loss_instance(name):
     try:
         return {
-            'motion_loss': MotionPredictionLoss,
+            'motion_loss': MotionLoss,
         }[name]
     except:
         raise NotImplementedError(f"Loss '{name}' is not implemented")

@@ -20,7 +20,7 @@ trainer:
     weight: 0.01
     weight_decay: 1.0e-8
   metric:
-    type: motion_prediction
+    type: motion_error
   print_interval: 100
   val_interval: 10000
   save_interval: 10000000

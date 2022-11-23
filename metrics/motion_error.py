@@ -1,7 +1,7 @@
 import numpy as np
 
 
-class MotionPredictionError:
+class MotionError:
     def __init__(self, _):
         self.position_error = 0
         self.orientation_error = 0
