@@ -8,6 +8,7 @@ import random
 import numpy as np
 
 from utils.utils import save_yaml
+from utils.configs import preprocess_config
 from loaders import get_dataloaders
 from models import get_model
 from optimizers import get_optimizer
@@ -42,16 +43,6 @@ def run(cfg, writer):
 
     # train
     trainer.train()
-
-
-def preprocess_config(cfg):
-    if 'num_classes' in cfg.model:
-        for cfg_data in cfg.data.values():
-            cfg_data.num_classes = cfg.model.num_classes
-
-        cfg.trainer.metric.num_classes = cfg.model.num_classes
-
-    return cfg
 
 
 if __name__ == '__main__':
