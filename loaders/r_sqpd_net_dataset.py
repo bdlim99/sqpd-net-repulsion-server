@@ -52,9 +52,8 @@ class RSQPDNetDataset(torch.utils.data.Dataset):
         motions_gt_list = [None] * dataset_size
 
         data_idx = 0
-
         for data_path, file_list in file_list_dict.items():
-            for file_name in tqdm(file_list, desc=f"Loading {str(data_path)}/{split} ...", leave=False):
+            for file_name in tqdm(file_list, desc=f"Loading {data_path}/{split} ...", leave=False):
                 file = h5py.File(osp.join(data_path, split, file_name), 'r')
 
                 object_info = eval(file['object_info'][()])

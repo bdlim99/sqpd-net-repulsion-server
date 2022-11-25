@@ -28,10 +28,10 @@ def run(cfg, writer):
 
     # preprocessing config
     cfg = preprocess_config(cfg)
-    
+
     # setup dataloaders
     dataloaders = get_dataloaders(cfg.data)
-    
+
     # setup model
     model = get_model(cfg.model)
 
@@ -61,7 +61,7 @@ if __name__ == '__main__':
         cfg.trainer.device = 'cpu'
     else:
         cfg.trainer.device = f'cuda:{args.device}'
-    
+
     if args.run is None:
         run_id = datetime.now().strftime('%Y%m%d-%H%M')
     else:
