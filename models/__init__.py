@@ -2,7 +2,6 @@ import torch
 
 from .dgcnn import DGCNN
 from .seg_net import SegNet
-from .motion_gnn import MotionGNN
 from .gt_sqpd_net import GTSQPDNet
 from .r_sqpd_net import RSQPDNet
 
@@ -43,7 +42,6 @@ def _get_model_instance(name):
     try:
         return {
             'seg_net': SegNet,
-            'motion_gnn': MotionGNN,
             'gt_sqpd_net': GTSQPDNet,
             'r_sqpd_net': RSQPDNet,
         }[name]

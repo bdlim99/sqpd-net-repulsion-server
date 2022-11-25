@@ -1,7 +1,6 @@
 import torch
 
 from .seg_dataset import SegDataset
-from .motion_gnn_dataset import MotionGraphDataset
 from .gt_sqpd_net_dataset import MotionGTSQPDDataset
 from .r_sqpd_net_dataset import MotionRSQPDDataset
 
@@ -54,21 +53,14 @@ def _get_dataset_instance(name):
     try:
         return {
             'seg': get_seg,
-            'motion_graph': get_motion_graph,
             'motion_gt_sqpd': get_gt_motion_sqpd,
             'motion_r_sqpd': get_r_motion_sqpd,
-        }[name]
     except:
         raise NotImplementedError(f"Dataset '{name}' is not implemented")
 
 
 def get_seg(split, cfg):
     dataset = SegDataset(split, cfg)
-
-    return dataset
-
-def get_motion_graph(split, cfg):
-    dataset = MotionGraphDataset(split, cfg)
 
     return dataset
 

@@ -1,5 +1,4 @@
 from .seg_trainer import SegTrainer
-from .motion_gnn_trainer import MotionGNNTrainer
 from .sqpd_net_trainer import SQPDNetTrainer
 from .sqpd_net_repulsion_trainer import SQPDNetRepulsionTrainer
 
@@ -26,7 +25,6 @@ def _get_trainer_instance(name):
     try:
         return {
             'seg': SegTrainer,
-            'motion_graph': MotionGNNTrainer,
             'motion_sqpd': SQPDNetTrainer,
         }[name]
     except:

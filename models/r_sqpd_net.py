@@ -7,8 +7,7 @@ from .seg_net import SegNet
 from .sq_net import SQNet
 from .gt_sqpd_net import GTSQPDNet
 from utils.lie_torch import quats_to_matrices_torch, get_SE3s_torch, matrices_to_quats_torch
-from loaders.motion_gnn_dataset import process_coordinates
-from loaders.gt_sqpd_net_dataset import SE3_to_SE2
+from loaders.gt_sqpd_net_dataset import process_coordinates, SE3_to_SE2
 
 
 class RSQPDNet(nn.Module):
@@ -253,7 +252,7 @@ def _get_backbone_instance(name):
 def _get_module_instance(name):
     try:
         return {
-            'seg_net': SegNet,
+            'dgcnn_seg': DGCNNSeg,
             'sq_net': SQNet,
             'gt_sqpd_net': GTSQPDNet,
         }[name]
