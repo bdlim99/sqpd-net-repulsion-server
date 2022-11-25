@@ -11,7 +11,7 @@ repulsion:
   path: train_results/motion_prediction_sqpd_repulsion/ckpt_position-weight_0_01
   checkpoint: module_best_position_error.pkl
 tester:
-  type: motion_r_sqpd
+  type: r_sqpd_net
   metric:
     type: full_flow_error
     nums_voxels: [128, 128, 48]
@@ -19,7 +19,7 @@ tester:
     workspace: [[0.149, 0.661], [-0.256, 0.256], [0.243, 0.435]]
 data:
   test:
-    loader: motion_r_sqpd
+    loader: r_sqpd_net
     paths: [datasets/real_1, datasets/real_2, datasets/real_3, datasets/real_4]
     num_objects_global: 4
     batch_size: 1

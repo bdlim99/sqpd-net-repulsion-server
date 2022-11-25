@@ -25,7 +25,7 @@ optimizer:
   lr:
   weight_decay:
 trainer:
-  type: motion_sqpd
+  type: sqpd_net
   num_epochs: 500
   loss:
     type: motion_loss
@@ -39,7 +39,7 @@ trainer:
   visualize_number: 3
 data:
   train:
-    loader: motion_gt_sqpd
+    loader: gt_sqpd_net
     paths: [datasets/unknown_1, datasets/unknown_2, datasets/unknown_3, datasets/unknown_4]
     num_objects_global: 4
     noise_augmentation: True
@@ -48,7 +48,7 @@ data:
     num_workers: 8
     shuffle: True
   val:
-    loader: motion_gt_sqpd
+    loader: gt_sqpd_net
     paths: [datasets/unknown_1, datasets/unknown_2, datasets/unknown_3, datasets/unknown_4]
     num_objects_global: 4
     noise_augmentation: False

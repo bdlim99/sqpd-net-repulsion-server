@@ -14,8 +14,8 @@ def get_tester(cfg, dataloaders, model, repulsion_module):
 def _get_tester_instance(name):
     try:
         return {
-            'motion_gt_sqpd': GTSQPDNetRepulsionTester,
-            'motion_r_sqpd': RSQPDNetRepulsionTester
+            'gt_sqpd_net': GTSQPDNetRepulsionTester,
+            'r_sqpd_net': RSQPDNetRepulsionTester
         }[name]
     except:
         raise NotImplementedError(f"Tester '{name}' is not implemented")

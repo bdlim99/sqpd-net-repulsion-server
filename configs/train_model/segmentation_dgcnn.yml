@@ -1,5 +1,5 @@
 model:
-  arch: seg_net
+  arch: dgcnn_seg
   backbone:
     arch: dgcnn
     use_spatial_transform: False
@@ -16,10 +16,10 @@ optimizer:
   name: 'adam'
   lr: 0.0005
 trainer:
-  type: seg
+  type: dgcnn_seg
   num_epochs: 1000
   loss:
-    type: seg_loss
+    type: dgcnn_seg_loss
   clip_grad: 1
   metric:
     type: seg_acc
@@ -30,7 +30,7 @@ trainer:
   visualize_number: 3
 data:
   train:
-    loader: seg
+    loader: dgcnn_seg
     paths: [datasets/unknown_1, datasets/unknown_2, datasets/unknown_3, datasets/unknown_4]
     num_points: 2048
     noise_augment: True
@@ -39,7 +39,7 @@ data:
     num_workers: 8
     shuffle: True
   val:
-    loader: seg
+    loader: dgcnn_seg
     paths: [datasets/unknown_1, datasets/unknown_2, datasets/unknown_3, datasets/unknown_4]
     num_points: 2048
     noise_augment: False

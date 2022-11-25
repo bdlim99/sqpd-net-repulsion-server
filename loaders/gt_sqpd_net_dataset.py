@@ -8,7 +8,7 @@ import numpy as np
 from utils.lie_numpy import get_SE3s, thetas_to_matrices, matrices_to_quats, quats_to_matrices, exp_so3
 
 
-class MotionGTSQPDDataset(torch.utils.data.Dataset):
+class GTSQPDNetDataset(torch.utils.data.Dataset):
     def __init__(self, split, cfg):
         super().__init__()
 

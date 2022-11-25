@@ -2,12 +2,12 @@ repulsion:
   path: train_results/motion_prediction_sqpd_repulsion/ckpt_position-weight_0_01
   checkpoint: module_best_position_error.pkl
 tester:
-  type: motion_gt_sqpd
+  type: gt_sqpd_net
   metric:
     type: motion_error
 data:
   test:
-    loader: motion_gt_sqpd
+    loader: gt_sqpd_net
     paths: [datasets/unknown_1, datasets/unknown_2, datasets/unknown_3, datasets/unknown_4]
     num_objects_global: 4
     noise_augmentation: False

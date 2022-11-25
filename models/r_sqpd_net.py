@@ -3,7 +3,7 @@ import torch
 import open3d as o3d
 
 from .dgcnn import DGCNN
-from .seg_net import SegNet
+from .dgcnn_seg import DGCNNSeg
 from .sq_net import SQNet
 from .gt_sqpd_net import GTSQPDNet
 from utils.lie_torch import quats_to_matrices_torch, get_SE3s_torch, matrices_to_quats_torch

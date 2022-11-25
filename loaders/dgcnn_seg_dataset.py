@@ -7,7 +7,7 @@ import numpy as np
 from sklearn.preprocessing import normalize
 
 
-class SegDataset(torch.utils.data.Dataset):
+class DGCNNSegDataset(torch.utils.data.Dataset):
     def __init__(self, split, cfg):
         super().__init__()
 

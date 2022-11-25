@@ -1,4 +1,4 @@
-from .seg_trainer import SegTrainer
+from .dgcnn_seg_trainer import DGCNNSegTrainer
 from .sqpd_net_trainer import SQPDNetTrainer
 from .sqpd_net_repulsion_trainer import SQPDNetRepulsionTrainer
 
@@ -24,8 +24,8 @@ def get_repulsion_trainer(cfg, dataloaders, model, repulsion_module, optimizer, 
 def _get_trainer_instance(name):
     try:
         return {
-            'seg': SegTrainer,
-            'motion_sqpd': SQPDNetTrainer,
+            'dgcnn_seg': DGCNNSegTrainer,
+            'sqpd_net': SQPDNetTrainer,
         }[name]
     except:
         raise NotImplementedError(f"Trainer '{name}' is not implemented")
@@ -34,7 +34,7 @@ def _get_trainer_instance(name):
 def _get_repulsion_trainer_instance(name):
     try:
         return {
-            'motion_sqpd_repulsion': SQPDNetRepulsionTrainer,
+            'sqpd_net_repulsion': SQPDNetRepulsionTrainer,
         }[name]
     except:
         raise NotImplementedError(f"Repulsion trainer '{name}' is not implemented")

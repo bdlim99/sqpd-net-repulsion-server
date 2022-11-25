@@ -9,7 +9,7 @@ from utils.utils import averageMeter
 from metrics import get_metric
 
 
-class SegTrainer:
+class DGCNNSegTrainer:
     def __init__(self, cfg, dataloaders, model, optimizer, writer):
         self.cfg = cfg
         self.train_loader, self.val_loader = dataloaders['train'], dataloaders['val']

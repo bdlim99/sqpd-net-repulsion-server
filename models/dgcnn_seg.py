@@ -4,7 +4,7 @@ import torch.nn as nn
 from .mlps import PointwiseMLP
 
 
-class SegNet(nn.Module):
+class DGCNNSeg(nn.Module):
     def __init__(self, backbone, cfg):
         super().__init__()
 

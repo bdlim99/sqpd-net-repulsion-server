@@ -6,11 +6,11 @@ import h5py
 import numpy as np
 
 from .gt_sqpd_net_dataset import get_SQ_parameters, process_coordinates
-from .seg_dataset import normalize_pointcloud
+from .dgcnn_seg_dataset import normalize_pointcloud
 from utils.lie_numpy import get_SE3s, quats_to_matrices
 
 
-class MotionRSQPDDataset(torch.utils.data.Dataset):
+class RSQPDNetDataset(torch.utils.data.Dataset):
     def __init__(self, split, cfg):
         super().__init__()
 

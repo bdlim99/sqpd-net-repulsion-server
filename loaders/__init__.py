@@ -1,8 +1,8 @@
 import torch
 
-from .seg_dataset import SegDataset
-from .gt_sqpd_net_dataset import MotionGTSQPDDataset
-from .r_sqpd_net_dataset import MotionRSQPDDataset
+from .dgcnn_seg_dataset import DGCNNSegDataset
+from .gt_sqpd_net_dataset import GTSQPDNetDataset
+from .r_sqpd_net_dataset import RSQPDNetDataset
 
 
 def get_dataloaders(cfg):
@@ -52,24 +52,25 @@ def get_dataset(split, cfg):
 def _get_dataset_instance(name):
     try:
         return {
-            'seg': get_seg,
-            'motion_gt_sqpd': get_gt_motion_sqpd,
-            'motion_r_sqpd': get_r_motion_sqpd,
+            'dgcnn_seg': get_dgcnn_seg_dataset,
+            'gt_sqpd_net': get_gt_sqpd_net_dataset,
+            'r_sqpd': get_r_sqpd_net_dataset,
+        }[name]
     except:
         raise NotImplementedError(f"Dataset '{name}' is not implemented")
 
 
-def get_seg(split, cfg):
-    dataset = SegDataset(split, cfg)
+def get_dgcnn_seg_dataset(split, cfg):
+    dataset = DGCNNSegDataset(split, cfg)
 
     return dataset
 
-def get_gt_motion_sqpd(split, cfg):
-    dataset = MotionGTSQPDDataset(split, cfg)
+def get_gt_sqpd_net_dataset(split, cfg):
+    dataset = GTSQPDNetDataset(split, cfg)
 
     return dataset
 
-def get_r_motion_sqpd(split, cfg):
-    dataset = MotionRSQPDDataset(split, cfg)
+def get_r_sqpd_net_dataset(split, cfg):
+    dataset = RSQPDNetDataset(split, cfg)
 
     return dataset

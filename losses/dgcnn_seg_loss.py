@@ -3,7 +3,7 @@ import numpy as np
 from scipy.optimize import linear_sum_assignment
 
 
-class SegLoss:
+class DGCNNSegLoss:
     def __init__(self, _):
         pass
 

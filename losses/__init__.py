@@ -1,4 +1,4 @@
-from .seg_loss import SegLoss
+from .dgcnn_seg_loss import DGCNNSegLoss
 from .motion_loss import MotionLoss
 
 
@@ -14,7 +14,7 @@ def get_loss(cfg):
 def _get_loss_instance(name):
     try:
         return {
-            'seg_loss': SegLoss,
+            'dgcnn_seg_loss': DGCNNSegLoss,
             'motion_loss': MotionLoss,
         }[name]
     except:

@@ -1,7 +1,7 @@
 import torch
 
 from .dgcnn import DGCNN
-from .seg_net import SegNet
+from .dgcnn_seg import DGCNNSeg
 from .gt_sqpd_net import GTSQPDNet
 from .r_sqpd_net import RSQPDNet
 
@@ -41,7 +41,7 @@ def _get_backbone_instance(name):
 def _get_model_instance(name):
     try:
         return {
-            'seg_net': SegNet,
+            'dgcnn_seg': DGCNNSeg,
             'gt_sqpd_net': GTSQPDNet,
             'r_sqpd_net': RSQPDNet,
         }[name]
