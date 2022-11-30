@@ -12,11 +12,14 @@ repulsion:
   checkpoint: module_best_position_error.pkl
 tester:
   type: r_sqpd_net
-  metric:
+  metric_accuracy:
     type: full_flow_error
     nums_voxels: [128, 128, 48]
     voxel_size: 0.004
     workspace: [[0.149, 0.661], [-0.256, 0.256], [0.243, 0.435]]
+  metric_penetration:
+    type: penetration_percentage
+    voxel_size: 0.002
 data:
   test:
     loader: r_sqpd_net

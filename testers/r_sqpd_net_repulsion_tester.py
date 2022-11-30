@@ -16,9 +16,11 @@ class RSQPDNetRepulsionTester:
         self.test_loader = dataloaders['test']
         self.device = cfg.device
         self.model.device = cfg.device
-        cfg.metric.device = cfg.device
-        self.metric_raw = get_metric(cfg.metric)
-        self.metric_repulsed = get_metric(cfg.metric)
+        cfg.metric_accuracy.device = cfg.device
+        self.metric_accuracy_raw = get_metric(cfg.metric_accuracy)
+        self.metric_accuracy_repulsed = get_metric(cfg.metric_accuracy)
+        self.metric_penetration_raw = get_metric(cfg.metric_penetration)
+        self.metric_penetration_repulsed = get_metric(cfg.metric_penetration)
         self.logdir = cfg.logdir
 
     def test(self):
@@ -26,9 +28,12 @@ class RSQPDNetRepulsionTester:
         self.repulsion_module.eval()
 
         self.results = []
-        names_result = ['raw full flow error', 'repulsed full flow error'] + [None] + ['average raw full flow error', 'average repulsed full flow error']
+        names_result = ['raw full flow error', 'raw penetration percentage', 'repulsed full flow error', 'repulsed penetration percentage'] + \
+                       [None] + \
+                       ['average raw full flow error', 'average raw penetration percentage', 'average repulsed full flow error', 'average repulsed penetration percentage']
  
-        self.metric_meter = {'raw full flow error': averageMeter(), 'repulsed full flow error': averageMeter()}
+        self.metric_meter = {'raw full flow error': averageMeter(), 'raw penetration percentage': averageMeter(),
+                             'repulsed full flow error': averageMeter(), 'repulsed penetration percentage': averageMeter()}
 
         self.vis = o3d.visualization.Visualizer()
         self.vis.create_window(width=320, height=240)
@@ -43,10 +48,14 @@ class RSQPDNetRepulsionTester:
 
             parameters_gt = parameters_gt.transpose(1, 2)
             motions_gt = motions_gt[:, :, 1:]
+            motions_pred_raw = preds_raw
+            motions_pred_repulsed = preds_repulsed.detach()
 
             # update metrics
-            self.metric_raw.update(parameters_gt, Ts_gt, motions_gt, parameters_pred, Ts_pred, preds_raw)
-            self.metric_repulsed.update(parameters_gt, Ts_gt, motions_gt, parameters_pred, Ts_pred, preds_repulsed)
+            self.metric_accuracy_raw.update(parameters_gt, Ts_gt, motions_gt, parameters_pred, Ts_pred, preds_raw)
+            self.metric_accuracy_repulsed.update(parameters_gt, Ts_gt, motions_gt, parameters_pred, Ts_pred, preds_repulsed)
+            self.metric_penetration_raw.update(parameters_pred, Ts_pred, motions_pred_raw)
+            self.metric_penetration_repulsed.update(parameters_pred, Ts_pred, motions_pred_repulsed)
 
             parameters_gt = parameters_gt.cpu().numpy()
             Ts_gt = Ts_gt.cpu().numpy()
@@ -54,20 +63,23 @@ class RSQPDNetRepulsionTester:
             motions_gt = motions_gt.cpu().numpy()
             parameters_pred = parameters_pred.cpu().numpy()
             Ts_pred = Ts_pred.cpu().numpy()
-            motions_pred_raw = preds_raw.cpu().numpy()
-            motions_pred_repulsed = preds_repulsed.detach().cpu().numpy()
+            motions_pred_raw = motions_pred_raw.cpu().numpy()
+            motions_pred_repulsed = motions_pred_repulsed.cpu().numpy()
 
             # record results
             self.record_result(parameters_gt, Ts_gt, action, motions_gt, parameters_pred, Ts_pred, motions_pred_raw, motions_pred_repulsed, iter)
 
             # reset metrics
-            self.metric_raw.reset()
-            self.metric_repulsed.reset()
+            self.metric_accuracy_raw.reset()
+            self.metric_accuracy_repulsed.reset()
+            self.metric_penetration_raw.reset()
+            self.metric_penetration_repulsed.reset()
 
         self.vis.destroy_window()
 
         # save results as csv
-        result_mean = [self.metric_meter['raw full flow error'].avg, self.metric_meter['repulsed full flow error'].avg]
+        result_mean = [self.metric_meter['raw full flow error'].avg, self.metric_meter['raw penetration percentage'].avg,
+                       self.metric_meter['repulsed full flow error'].avg, self.metric_meter['repulsed penetration percentage'].avg]
 
         self.results[0] += [None] + result_mean
 
@@ -76,13 +88,18 @@ class RSQPDNetRepulsionTester:
 
     def record_result(self, parameters_gt, Ts_gt, action, motions_gt, parameters_pred, Ts_pred, motions_pred_raw, motions_pred_repulsed, iter):
         # record metrics
-        metrics_raw = self.metric_raw.get_scores()
-        metrics_repulsed = self.metric_repulsed.get_scores()
+        metrics_accuracy_raw = self.metric_accuracy_raw.get_scores()
+        metrics_accuracy_repulsed = self.metric_accuracy_repulsed.get_scores()
+        metric_penetration_raw = self.metric_penetration_raw.get_scores()
+        metric_penetration_repulsed = self.metric_penetration_repulsed.get_scores()
         
-        self.results += [[metrics_raw['full_flow_error'], metrics_repulsed['full_flow_error']]]
+        self.results += [[metrics_accuracy_raw['full_flow_error'], metric_penetration_raw['penetration_percentage'],
+                          metrics_accuracy_repulsed['full_flow_error'], metric_penetration_repulsed['penetration_percentage']]]
 
-        self.metric_meter['raw full flow error'].update(metrics_raw['full_flow_error'], self.metric_raw.n_data)
-        self.metric_meter['repulsed full flow error'].update(metrics_repulsed['full_flow_error'], self.metric_repulsed.n_data)
+        self.metric_meter['raw full flow error'].update(metrics_accuracy_raw['full_flow_error'], self.metric_accuracy_raw.n_data)
+        self.metric_meter['raw penetration percentage'].update(metric_penetration_raw['penetration_percentage'], self.metric_penetration_raw.n_data)
+        self.metric_meter['repulsed full flow error'].update(metrics_accuracy_repulsed['full_flow_error'], self.metric_accuracy_repulsed.n_data)
+        self.metric_meter['repulsed penetration percentage'].update(metric_penetration_repulsed['penetration_percentage'], self.metric_penetration_repulsed.n_data)
 
         # generate meshes
         mesh_gt = mesh_generator_motion(parameters_gt, Ts_gt, action, motions_gt, before_action=True, color=[0, 1, 0])[0]
