@@ -54,7 +54,7 @@ def _get_dataset_instance(name):
         return {
             'dgcnn_seg': get_dgcnn_seg_dataset,
             'gt_sqpd_net': get_gt_sqpd_net_dataset,
-            'r_sqpd': get_r_sqpd_net_dataset,
+            'r_sqpd_net': get_r_sqpd_net_dataset,
         }[name]
     except:
         raise NotImplementedError(f"Dataset '{name}' is not implemented")
