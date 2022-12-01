@@ -6,7 +6,7 @@ import os.path as osp
 
 from metrics import get_metric
 from utils.utils import averageMeter
-from trainers.sqpd_net_repulsion_trainer import mesh_generator_motion
+from trainers.sqpd_net_trainer import mesh_generator_motion
 
 
 class GTSQPDNetRepulsionTester:

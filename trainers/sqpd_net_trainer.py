@@ -214,7 +214,7 @@ def mesh_generator_motion(x_batch, a_batch, motions_batch, before_action=True, r
 
         # make object meshes
         for parameter, T_before, T_after in zip(parameters, Ts_before, Ts_after):
-            shape_parameter = dict()
+            shape_parameter = {}
             shape_parameter['a1'] = parameter[0]
             shape_parameter['a2'] = parameter[1]
             shape_parameter['a3'] = parameter[2]

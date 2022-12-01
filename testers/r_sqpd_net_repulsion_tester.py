@@ -182,7 +182,7 @@ def mesh_generator_motion(parameters_batch, Ts_before_batch, action_batch, motio
 
         # make object meshes
         for parameter, T_before, T_after in zip(parameters, Ts_before, Ts_after):
-            shape_parameter = dict()
+            shape_parameter = {}
             shape_parameter['a1'] = parameter[0]
             shape_parameter['a2'] = parameter[1]
             shape_parameter['a3'] = parameter[2]
